@@ -28,7 +28,7 @@ jobs:
           [ -f index.html ] && cp index.html www/index.html || cp Index.html www/index.html
           [ -f manifest.json ] && cp manifest.json www/ || true
           [ -f sw.js ] && cp sw.js www/ || true
-          [ -f icon.png ] && cp icon.png www/ || true
+          [ -f icon.png ] && cp icon.png www/icon.png || true
           npm install
 
       - name: Montar estrutura Android com Capacitor
@@ -47,6 +47,7 @@ jobs:
               sz="${pair##*:}"
               target="android/app/src/main/res/$folder"
               if [ -d "$target" ]; then
+                rm -f "$target"/ic_launcher*.webp "$target"/ic_launcher*.png
                 if command -v ffmpeg >/dev/null 2>&1; then
                   ffmpeg -y -i icon.png -vf "scale=${sz}:${sz}:flags=lanczos" "$target/ic_launcher.png" >/dev/null 2>&1
                   cp "$target/ic_launcher.png" "$target/ic_launcher_round.png"
