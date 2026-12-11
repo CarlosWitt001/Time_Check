@@ -1,0 +1,6 @@
+{
+  "appId": "com.carloswitt.agendalash",
+  "appName": "AgendaLash",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
