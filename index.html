@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -95,14 +95,14 @@
       transition: background 0.2s ease;
     }
 
-    /* BOAS-VINDAS */
+    /* BOAS-VINDAS / NOVA AGENDA */
     #welcomeScreen {
       position: fixed;
       inset: 0;
       background: var(--bg);
       z-index: 200;
       overflow-y: auto;
-      padding: 28px 20px 40px;
+      padding: 24px 20px 40px;
       display: none;
     }
 
@@ -113,6 +113,13 @@
       margin: 0 auto;
     }
 
+    .welcome-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
     .welcome-badge {
       display: inline-block;
       background: var(--primary-light);
@@ -121,19 +128,29 @@
       font-weight: 700;
       padding: 6px 12px;
       border-radius: 20px;
-      margin-bottom: 12px;
+    }
+
+    .btn-back-welcome {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .welcome-wrap h1 {
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       line-height: 1.25;
       margin-bottom: 8px;
     }
 
     .welcome-wrap p.sub {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--text-muted);
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     .niche-grid {
@@ -191,19 +208,52 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       margin-bottom: 12px;
     }
 
-    .brand h1 {
+    .brand {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .workspace-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+      max-width: 100%;
+    }
+
+    .workspace-switcher h1 {
       font-size: 1.15rem;
       font-weight: 700;
       color: var(--text);
       letter-spacing: -0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .brand span {
+    .switcher-pill {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand span.date-sub {
+      display: block;
       font-size: 0.78rem;
       color: var(--text-muted);
+      margin-top: 2px;
     }
 
     .date-picker-btn {
@@ -218,6 +268,59 @@
       align-items: center;
       gap: 6px;
       cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Workspace list in modal & settings */
+    .workspace-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: var(--bg);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .workspace-item.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .workspace-item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .workspace-item-icon {
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .workspace-item-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .workspace-item-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .workspace-badge-active {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--primary);
+      color: #fff;
+      padding: 4px 9px;
+      border-radius: 12px;
+      flex-shrink: 0;
     }
 
     /* Week Strip */
@@ -759,14 +862,17 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- TELA DE BOAS-VINDAS -->
+  <!-- TELA DE BOAS-VINDAS / CRIAR NOVA AGENDA -->
   <section id="welcomeScreen">
     <div class="welcome-wrap">
-      <span class="welcome-badge">✨ Bem-vindo(a) ao seu novo app</span>
-      <h1>Configure sua agenda em 30 segundos</h1>
-      <p class="sub">Escolha sua área de atuação para adaptarmos as cores, serviços e fichas automaticamente para você.</p>
+      <div class="welcome-top-bar">
+        <span class="welcome-badge" id="welcomeBadge">✨ Bem-vindo(a) ao seu novo app</span>
+        <button class="btn-back-welcome" id="btnCancelWelcome" style="display:none;" onclick="cancelWelcome()">← Voltar</button>
+      </div>
+      <h1 id="welcomeTitle">Configure sua agenda em 30 segundos</h1>
+      <p class="sub" id="welcomeSub">Escolha a área de atuação para adaptarmos as cores, serviços e fichas automaticamente.</p>
 
-      <label>1. Qual é a sua área?</label>
+      <label>1. Qual é a área desta agenda?</label>
       <div class="niche-grid" id="nicheGrid">
         <div class="niche-card selected" data-niche="lash" onclick="selectOnboardingNiche('lash', this)">
           <span class="n-icon">👁️</span>
@@ -792,8 +898,8 @@
 
       <div class="settings-group">
         <div class="form-group">
-          <label>2. Nome do seu Espaço / Negócio</label>
-          <input type="text" id="obStudioName" placeholder="Ex: Studio da Amanda, Barbearia..." />
+          <label>2. Nome do Espaço / Agenda</label>
+          <input type="text" id="obStudioName" placeholder="Ex: Studio Lash, Nail Bar, Barbearia..." />
         </div>
         <div class="form-row" style="margin-bottom:0;">
           <div class="form-group" style="margin-bottom:0;">
@@ -807,7 +913,7 @@
         </div>
       </div>
 
-      <button class="btn-primary" onclick="finishOnboarding()">Começar a usar minha Agenda 🚀</button>
+      <button class="btn-primary" id="btnFinishWelcome" onclick="finishOnboarding()">Começar a usar minha Agenda 🚀</button>
     </div>
   </section>
 
@@ -815,8 +921,11 @@
   <header>
     <div class="header-top">
       <div class="brand">
-        <h1 id="studioTitleDisplay">Agenda Pro</h1>
-        <span id="fullDateLabel">Carregando...</span>
+        <button class="workspace-switcher" onclick="openWorkspaceModal()" title="Trocar ou criar agenda">
+          <h1 id="studioTitleDisplay">Agenda Pro</h1>
+          <span class="switcher-pill" id="workspaceCountBadge">Agendas ▾</span>
+        </button>
+        <span class="date-sub" id="fullDateLabel">Carregando...</span>
       </div>
       <label class="date-picker-btn">
         📅 Data
@@ -857,9 +966,18 @@
     <!-- TELA 3: AJUSTES -->
     <section id="view-settings" class="view">
       <div class="settings-group">
-        <h3>🎨 Identidade, Confirmação & Horário</h3>
+        <h3>🗂️ Minhas Agendas (Multi-Área)</h3>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;">
+          Alterne entre suas agendas ou crie uma nova para outro serviço ou profissional.
+        </p>
+        <div id="settingsWorkspaceList"></div>
+        <button class="btn-primary" style="margin-top:4px;" onclick="openNewAgendaFlow()">+ Criar Nova Agenda</button>
+      </div>
+
+      <div class="settings-group">
+        <h3>🎨 Identidade, Confirmação & Horário (Agenda Atual)</h3>
         <div class="form-group">
-          <label>Nome do Negócio (aparece na confirmação do WhatsApp)</label>
+          <label>Nome desta Agenda (aparece na confirmação do WhatsApp)</label>
           <input type="text" id="cfgStudioName" />
         </div>
         <div class="form-group">
@@ -902,20 +1020,17 @@
       </div>
 
       <div class="settings-group">
-        <h3>💾 Backup & Trocar Segmento</h3>
+        <h3>💾 Backup Geral</h3>
         <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;">
-          Salve uma cópia de segurança dos seus horários e clientes no celular.
+          Salve uma cópia de segurança de todas as suas agendas, horários e clientes no celular.
         </p>
-        <div class="form-row">
+        <div class="form-row" style="margin-bottom:0;">
           <button class="btn-outline" onclick="exportBackup()">⬇️ Baixar Backup</button>
           <label class="btn-outline" style="margin:0;cursor:pointer;">
             ⬆️ Restaurar
             <input type="file" accept=".json" onchange="importBackup(event)" style="display:none;" />
           </label>
         </div>
-        <button class="btn-outline" style="width:100%;margin-top:8px;" onclick="reopenWelcome()">
-          🔄 Reabrir Tela de Boas-Vindas (Trocar Área)
-        </button>
       </div>
     </section>
   </main>
@@ -936,6 +1051,20 @@
       Ajustes
     </button>
   </nav>
+
+  <!-- MODAL: TROCAR / CRIAR AGENDA -->
+  <div class="modal-backdrop" id="workspaceModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>🗂️ Suas Agendas</h3>
+        <button class="close-btn" onclick="closeModal('workspaceModal')">✕</button>
+      </div>
+      <div id="modalWorkspaceList"></div>
+      <button class="btn-primary" style="margin-top:6px;" onclick="closeModal('workspaceModal'); openNewAgendaFlow();">
+        + Criar Nova Agenda (Outra Área)
+      </button>
+    </div>
+  </div>
 
   <!-- MODAL: AGENDAMENTO -->
   <div class="modal-backdrop" id="bookingModal">
@@ -1061,6 +1190,8 @@
   <script>
     const NICHE_PRESETS = {
       lash: {
+        icon: "👁️",
+        label: "Lash & Sobrancelhas",
         theme: "rose",
         themeColor: "#b76e79",
         defaultName: "Studio da Amanda",
@@ -1077,6 +1208,8 @@
         ]
       },
       nails: {
+        icon: "💅",
+        label: "Nail Designer",
         theme: "nails",
         themeColor: "#8a56ac",
         defaultName: "Meu Espaço Nails",
@@ -1093,6 +1226,8 @@
         ]
       },
       barber: {
+        icon: "💈",
+        label: "Barbearia",
         theme: "barber",
         themeColor: "#1e293b",
         defaultName: "Minha Barbearia",
@@ -1109,6 +1244,8 @@
         ]
       },
       general: {
+        icon: "📅",
+        label: "Estética / Geral",
         theme: "neutral",
         themeColor: "#0f766e",
         defaultName: "Minha Agenda Pro",
@@ -1125,38 +1262,77 @@
       }
     };
 
-    const DEFAULT_STATE = {
-      onboarded: false,
-      niche: "lash",
-      settings: {
-        studioName: "Agenda Pro",
-        theme: "rose",
-        startHour: "08:30",
-        endHour: "19:30",
-        slotStep: 30
-      },
-      services: NICHE_PRESETS.lash.services,
-      appointments: [],
-      clients: []
-    };
+    function createWorkspaceObject(id, niche, customName, startHour, endHour) {
+      const preset = NICHE_PRESETS[niche] || NICHE_PRESETS.general;
+      return {
+        id: id || "ws_" + Date.now(),
+        niche: niche || "lash",
+        settings: {
+          studioName: customName || preset.defaultName,
+          theme: preset.theme,
+          startHour: startHour || "08:30",
+          endHour: endHour || "19:30",
+          slotStep: 30
+        },
+        services: JSON.parse(JSON.stringify(preset.services)),
+        appointments: [],
+        clients: []
+      };
+    }
 
-    let state = loadState();
+    function loadAppStore() {
+      try {
+        const rawV4 = localStorage.getItem("agenda_pro_v4");
+        if (rawV4) {
+          const parsed = JSON.parse(rawV4);
+          if (parsed && Array.isArray(parsed.workspaces) && parsed.workspaces.length > 0) {
+            return parsed;
+          }
+        }
+        // Migra dados anteriores (v3) se existirem
+        const rawV3 = localStorage.getItem("agenda_pro_v3");
+        if (rawV3) {
+          const old = JSON.parse(rawV3);
+          const ws = createWorkspaceObject(
+            "ws_default",
+            old.niche || "lash",
+            old.settings?.studioName || "Agenda Pro",
+            old.settings?.startHour || "08:30",
+            old.settings?.endHour || "19:30"
+          );
+          if (old.settings) ws.settings = { ...ws.settings, ...old.settings };
+          if (Array.isArray(old.services) && old.services.length) ws.services = old.services;
+          if (Array.isArray(old.appointments)) ws.appointments = old.appointments;
+          if (Array.isArray(old.clients)) ws.clients = old.clients;
+          return {
+            activeWorkspaceId: ws.id,
+            workspaces: old.onboarded ? [ws] : []
+          };
+        }
+      } catch {}
+      return { activeWorkspaceId: null, workspaces: [] };
+    }
+
+    let appStore = loadAppStore();
+    let state = getActiveWorkspace() || createWorkspaceObject("ws_temp", "lash");
     let selectedDate = getTodayStr();
     let selectedServiceName = state.services[0]?.name || "Atendimento";
     let onboardingNiche = "lash";
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem("agenda_pro_v3");
-        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-        return { ...DEFAULT_STATE, ...JSON.parse(raw) };
-      } catch {
-        return JSON.parse(JSON.stringify(DEFAULT_STATE));
-      }
+    function getActiveWorkspace() {
+      if (!appStore.workspaces.length) return null;
+      return appStore.workspaces.find(w => w.id === appStore.activeWorkspaceId) || appStore.workspaces[0];
     }
 
     function saveState() {
-      localStorage.setItem("agenda_pro_v3", JSON.stringify(state));
+      if (appStore.workspaces.length > 0) {
+        const idx = appStore.workspaces.findIndex(w => w.id === state.id);
+        if (idx > -1) {
+          appStore.workspaces[idx] = state;
+        }
+        appStore.activeWorkspaceId = state.id;
+      }
+      localStorage.setItem("agenda_pro_v4", JSON.stringify(appStore));
     }
 
     function applyTheme(themeName) {
@@ -1172,33 +1348,131 @@
       applyTheme(NICHE_PRESETS[niche].theme);
     }
 
+    function openNewAgendaFlow() {
+      const hasExisting = appStore.workspaces.length > 0;
+      document.getElementById("btnCancelWelcome").style.display = hasExisting ? "inline-block" : "none";
+      document.getElementById("welcomeBadge").textContent = hasExisting ? "➕ Nova Agenda" : "✨ Bem-vindo(a) ao seu novo app";
+      document.getElementById("welcomeTitle").textContent = hasExisting ? "Criar uma nova agenda" : "Configure sua agenda em 30 segundos";
+      document.getElementById("welcomeSub").textContent = hasExisting
+        ? "Cada agenda tem suas próprias cores, serviços, clientes e horários separados."
+        : "Escolha sua área de atuação para adaptarmos as cores, serviços e fichas automaticamente.";
+      document.getElementById("btnFinishWelcome").textContent = hasExisting ? "Criar Nova Agenda 🚀" : "Começar a usar minha Agenda 🚀";
+
+      document.getElementById("obStudioName").value = "";
+      document.getElementById("obStartHour").value = "08:30";
+      document.getElementById("obEndHour").value = "19:30";
+
+      onboardingNiche = "lash";
+      document.querySelectorAll(".niche-card").forEach(c => {
+        c.classList.toggle("selected", c.dataset.niche === "lash");
+      });
+      applyTheme("rose");
+      document.getElementById("welcomeScreen").classList.add("active");
+    }
+
+    function cancelWelcome() {
+      if (!appStore.workspaces.length) return;
+      document.getElementById("welcomeScreen").classList.remove("active");
+      applyTheme(state.settings.theme);
+    }
+
     function finishOnboarding() {
       const preset = NICHE_PRESETS[onboardingNiche] || NICHE_PRESETS.general;
       const customName = document.getElementById("obStudioName").value.trim();
+      const startHour = document.getElementById("obStartHour").value || "08:30";
+      const endHour = document.getElementById("obEndHour").value || "19:30";
 
-      state.onboarded = true;
-      state.niche = onboardingNiche;
-      state.settings.studioName = customName || preset.defaultName;
-      state.settings.theme = preset.theme;
-      state.settings.startHour = document.getElementById("obStartHour").value || "08:30";
-      state.settings.endHour = document.getElementById("obEndHour").value || "19:30";
+      const newWs = createWorkspaceObject(
+        "ws_" + Date.now(),
+        onboardingNiche,
+        customName || preset.defaultName,
+        startHour,
+        endHour
+      );
 
-      if (state.appointments.length === 0) {
-        state.services = JSON.parse(JSON.stringify(preset.services));
-      }
-
+      appStore.workspaces.push(newWs);
+      appStore.activeWorkspaceId = newWs.id;
+      state = newWs;
       saveState();
+
       document.getElementById("welcomeScreen").classList.remove("active");
       applyTheme(state.settings.theme);
+      switchTab("agenda", document.querySelector(".nav-btn"));
       renderAll();
-      showToast("Agenda configurada! 🚀");
+      showToast(`Agenda "${state.settings.studioName}" criada! 🚀`);
     }
 
-    function reopenWelcome() {
-      document.getElementById("obStudioName").value = state.settings.studioName;
-      document.getElementById("obStartHour").value = state.settings.startHour;
-      document.getElementById("obEndHour").value = state.settings.endHour;
-      document.getElementById("welcomeScreen").classList.add("active");
+    function switchWorkspace(wsId) {
+      const found = appStore.workspaces.find(w => w.id === wsId);
+      if (!found) return;
+      appStore.activeWorkspaceId = found.id;
+      state = found;
+      saveState();
+      applyTheme(state.settings.theme);
+      closeModal("workspaceModal");
+      renderAll();
+      if (document.getElementById("view-clients").classList.contains("active")) renderClients();
+      if (document.getElementById("view-settings").classList.contains("active")) renderSettings();
+      showToast(`Agenda: ${state.settings.studioName}`);
+    }
+
+    function deleteWorkspace(wsId, event) {
+      event.stopPropagation();
+      if (appStore.workspaces.length <= 1) {
+        showToast("Você precisa manter pelo menos 1 agenda.");
+        return;
+      }
+      const target = appStore.workspaces.find(w => w.id === wsId);
+      if (!confirm(`Excluir a agenda "${target?.settings.studioName}" e todos os horários dela?`)) return;
+
+      appStore.workspaces = appStore.workspaces.filter(w => w.id !== wsId);
+      if (appStore.activeWorkspaceId === wsId) {
+        state = appStore.workspaces[0];
+        appStore.activeWorkspaceId = state.id;
+      }
+      saveState();
+      applyTheme(state.settings.theme);
+      renderAll();
+      renderWorkspaceLists();
+      showToast("Agenda excluída");
+    }
+
+    function openWorkspaceModal() {
+      renderWorkspaceLists();
+      document.getElementById("workspaceModal").classList.add("open");
+    }
+
+    function renderWorkspaceLists() {
+      const containers = [
+        document.getElementById("modalWorkspaceList"),
+        document.getElementById("settingsWorkspaceList")
+      ];
+
+      containers.forEach(container => {
+        if (!container) return;
+        container.innerHTML = "";
+        appStore.workspaces.forEach(ws => {
+          const preset = NICHE_PRESETS[ws.niche] || NICHE_PRESETS.general;
+          const isActive = ws.id === state.id;
+          const item = document.createElement("div");
+          item.className = `workspace-item ${isActive ? "active" : ""}`;
+          item.innerHTML = `
+            <div class="workspace-item-info">
+              <span class="workspace-item-icon">${preset.icon}</span>
+              <div>
+                <div class="workspace-item-title">${ws.settings.studioName}</div>
+                <div class="workspace-item-meta">${preset.label} • ${ws.appointments.filter(a => !a.isBlock).length} agendamentos</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${isActive ? `<span class="workspace-badge-active">Ativa</span>` : `<span style="font-size:0.78rem;color:var(--primary);font-weight:700;">Abrir</span>`}
+              ${appStore.workspaces.length > 1 ? `<button class="action-chip chip-del" style="padding:6px 9px;" onclick="deleteWorkspace('${ws.id}', event)" title="Excluir agenda">🗑️</button>` : ""}
+            </div>
+          `;
+          item.onclick = () => switchWorkspace(ws.id);
+          container.appendChild(item);
+        });
+      });
     }
 
     function getTodayStr() {
@@ -1223,7 +1497,6 @@
       return `${h}:${m}`;
     }
 
-    // Formata telefone BR para wa.me
     function formatWhatsAppNumber(rawPhone) {
       let digits = (rawPhone || "").replace(/\D/g, "");
       if (!digits) return null;
@@ -1261,13 +1534,16 @@
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       document.getElementById(`view-${tab}`).classList.add("active");
-      btn.classList.add("active");
+      if (btn) btn.classList.add("active");
       if (tab === "clients") renderClients();
       if (tab === "settings") renderSettings();
     }
 
     function renderHeader() {
-      document.getElementById("studioTitleDisplay").textContent = state.settings.studioName;
+      const preset = NICHE_PRESETS[state.niche] || NICHE_PRESETS.general;
+      document.getElementById("studioTitleDisplay").textContent = `${preset.icon} ${state.settings.studioName}`;
+      const totalWs = appStore.workspaces.length;
+      document.getElementById("workspaceCountBadge").textContent = totalWs > 1 ? `${totalWs} agendas ▾` : `Agendas ▾`;
       document.title = state.settings.studioName;
       document.getElementById("datePickerInput").value = selectedDate;
 
@@ -1452,7 +1728,7 @@
         return;
       }
 
-      const text = `✨ Horários disponíveis para ${dow} (${dateShort}):\n\n` +
+      const text = `✨ Horários disponíveis (${state.settings.studioName}) para ${dow} (${dateShort}):\n\n` +
         freeSlots.map(h => `• ${h}`).join("\n") +
         `\n\nMe chama aqui para garantir o seu!`;
 
@@ -1657,7 +1933,7 @@
         .sort((a, b) => a.name.localeCompare(b.name));
 
       if (filtered.length === 0) {
-        list.innerHTML = `<p style="text-align:center;color:var(--text-muted);margin-top:24px;">Nenhum(a) cliente encontrado(a).</p>`;
+        list.innerHTML = `<p style="text-align:center;color:var(--text-muted);margin-top:24px;">Nenhum(a) cliente encontrado(a) nesta agenda.</p>`;
         return;
       }
 
@@ -1762,6 +2038,7 @@
     }
 
     function renderSettings() {
+      renderWorkspaceLists();
       document.getElementById("cfgStudioName").value = state.settings.studioName;
       document.getElementById("cfgTheme").value = state.settings.theme || "rose";
       document.getElementById("cfgStartHour").value = state.settings.startHour;
@@ -1790,6 +2067,7 @@
       applyTheme(state.settings.theme);
       saveState();
       renderAll();
+      renderWorkspaceLists();
       showToast("Configurações salvas!");
     }
 
@@ -1815,11 +2093,11 @@
     }
 
     function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify(appStore, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `backup-agenda-${getTodayStr()}.json`;
+      a.download = `backup-agendas-${getTodayStr()}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -1831,13 +2109,34 @@
       reader.onload = (e) => {
         try {
           const data = JSON.parse(e.target.result);
-          if (data.appointments && data.settings) {
-            state = data;
+          if (data.workspaces && Array.isArray(data.workspaces) && data.workspaces.length > 0) {
+            appStore = data;
+            state = getActiveWorkspace();
             saveState();
             applyTheme(state.settings.theme);
             renderAll();
             renderSettings();
-            showToast("Backup restaurado com sucesso!");
+            showToast("Backup multi-agenda restaurado!");
+          } else if (data.appointments && data.settings) {
+            const ws = createWorkspaceObject(
+              "ws_import_" + Date.now(),
+              data.niche || "lash",
+              data.settings.studioName,
+              data.settings.startHour,
+              data.settings.endHour
+            );
+            ws.settings = { ...ws.settings, ...data.settings };
+            ws.services = data.services || ws.services;
+            ws.appointments = data.appointments || [];
+            ws.clients = data.clients || [];
+            appStore.workspaces.push(ws);
+            appStore.activeWorkspaceId = ws.id;
+            state = ws;
+            saveState();
+            applyTheme(state.settings.theme);
+            renderAll();
+            renderSettings();
+            showToast("Agenda importada com sucesso!");
           }
         } catch {
           showToast("Arquivo inválido!");
@@ -1855,16 +2154,16 @@
       renderTimeline();
     }
 
-    applyTheme(state.settings.theme);
-    if (!state.onboarded) {
-      document.getElementById("welcomeScreen").classList.add("active");
+    if (appStore.workspaces.length === 0) {
+      openNewAgendaFlow();
+    } else {
+      applyTheme(state.settings.theme);
+      renderAll();
     }
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
-
-    renderAll();
   </script>
 </body>
 </html>
