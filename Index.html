@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#b76e79" />
+  <meta name="theme-color" id="metaThemeColor" content="#b76e79" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Agenda Lash Studio</title>
+  <title>Agenda Pro</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -25,8 +25,58 @@
       --warning-bg: #fdf3e3;
       --danger: #c93b4b;
       --danger-bg: #fdebec;
-      --shadow: 0 4px 14px rgba(44, 34, 36, 0.06);
+      --whats: #1f8a4c;
+      --whats-bg: #e6f7ed;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
       --radius: 16px;
+    }
+
+    body[data-theme="rose"] {
+      --bg: #faf7f5;
+      --surface: #ffffff;
+      --surface-soft: #f5ece8;
+      --primary: #b76e79;
+      --primary-dark: #96525d;
+      --primary-light: #f9ebed;
+      --text: #2c2224;
+      --text-muted: #7a6a6d;
+      --border: #eadcd8;
+    }
+
+    body[data-theme="nails"] {
+      --bg: #f9f6fb;
+      --surface: #ffffff;
+      --surface-soft: #f1ebf7;
+      --primary: #8a56ac;
+      --primary-dark: #6b3d8a;
+      --primary-light: #f3eaf9;
+      --text: #251d2b;
+      --text-muted: #6f6278;
+      --border: #e5dced;
+    }
+
+    body[data-theme="barber"] {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-soft: #ebeef2;
+      --primary: #1e293b;
+      --primary-dark: #0f172a;
+      --primary-light: #e2e8f0;
+      --text: #111827;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+    }
+
+    body[data-theme="neutral"] {
+      --bg: #f4f8f8;
+      --surface: #ffffff;
+      --surface-soft: #e6f0f0;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --text: #132a29;
+      --text-muted: #5a7270;
+      --border: #d1e3e2;
     }
 
     * {
@@ -42,6 +92,89 @@
       color: var(--text);
       padding-bottom: 92px;
       min-height: 100vh;
+      transition: background 0.2s ease;
+    }
+
+    /* BOAS-VINDAS */
+    #welcomeScreen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 200;
+      overflow-y: auto;
+      padding: 28px 20px 40px;
+      display: none;
+    }
+
+    #welcomeScreen.active { display: block; }
+
+    .welcome-wrap {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .welcome-badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+
+    .welcome-wrap h1 {
+      font-size: 1.55rem;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .welcome-wrap p.sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .niche-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .niche-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .niche-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .niche-card .n-icon {
+      font-size: 1.45rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .niche-card .n-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .niche-card .n-desc {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
     }
 
     /* Header */
@@ -59,11 +192,6 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
-    }
-
-    .brand {
-      display: flex;
-      flex-direction: column;
     }
 
     .brand h1 {
@@ -112,14 +240,13 @@
       text-align: center;
       cursor: pointer;
       transition: all 0.15s ease;
-      position: relative;
     }
 
     .day-pill.active {
       background: var(--primary);
       border-color: var(--primary);
       color: #fff;
-      box-shadow: 0 4px 10px rgba(183, 110, 121, 0.3);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
     }
 
     .day-pill .dow {
@@ -183,7 +310,7 @@
     }
 
     .btn-story {
-      background: linear-gradient(135deg, #b76e79, #d48c96);
+      background: var(--primary);
       color: #fff;
       border: none;
       padding: 10px 13px;
@@ -192,12 +319,10 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 3px 10px rgba(183, 110, 121, 0.25);
     }
 
     .btn-story:active { transform: scale(0.97); }
 
-    /* Quick Actions */
     .quick-row {
       display: flex;
       gap: 8px;
@@ -228,12 +353,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.72);
       border: 1.5px dashed var(--border);
       border-radius: 14px;
       padding: 11px 14px;
       cursor: pointer;
-      transition: background 0.15s;
     }
 
     .slot-free:active { background: var(--primary-light); }
@@ -261,8 +385,8 @@
     }
 
     .slot-booked.blocked {
-      background: #f3eff0;
-      border-left-color: #9e8f92;
+      background: #f1f1f3;
+      border-left-color: #8c8c94;
       opacity: 0.9;
     }
 
@@ -289,8 +413,8 @@
     }
 
     .slot-booked.blocked .booked-hours {
-      background: #e4dcde;
-      color: #5e5254;
+      background: #e2e2e6;
+      color: #52525b;
     }
 
     .badge {
@@ -303,7 +427,7 @@
     .badge.confirmado { background: var(--success-bg); color: var(--success); }
     .badge.pendente { background: var(--warning-bg); color: var(--warning); }
     .badge.concluido { background: #e8eef5; color: #365f8a; }
-    .badge.bloqueado { background: #e4dcde; color: #5e5254; }
+    .badge.bloqueado { background: #e2e2e6; color: #52525b; }
 
     .booked-client {
       font-size: 1rem;
@@ -314,6 +438,12 @@
     .booked-service {
       font-size: 0.84rem;
       color: var(--text-muted);
+    }
+
+    .booked-phone {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 3px;
     }
 
     .booked-obs {
@@ -345,7 +475,7 @@
       text-decoration: none;
     }
 
-    .chip-whats { background: #e6f7ed; color: #1f7a44; }
+    .chip-whats { background: var(--whats-bg); color: var(--whats); }
     .chip-edit { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
     .chip-del { background: var(--danger-bg); color: var(--danger); flex: 0 0 auto; padding: 8px 12px; }
 
@@ -454,9 +584,22 @@
       border: none;
       padding: 13px;
       border-radius: 14px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .btn-whats {
+      width: 100%;
+      background: var(--whats);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
     }
 
     .service-item {
@@ -512,7 +655,7 @@
       color: #fff;
       border: none;
       font-size: 1.7rem;
-      box-shadow: 0 6px 18px rgba(183, 110, 121, 0.45);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
       cursor: pointer;
       z-index: 25;
       display: flex;
@@ -524,7 +667,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(25, 18, 20, 0.5);
+      background: rgba(20, 20, 24, 0.52);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -596,13 +739,13 @@
       top: 18px;
       left: 50%;
       transform: translateX(-50%);
-      background: #2c2224;
+      background: #1f2428;
       color: #fff;
       padding: 10px 18px;
       border-radius: 30px;
       font-size: 0.84rem;
       font-weight: 600;
-      z-index: 100;
+      z-index: 300;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s;
@@ -612,14 +755,67 @@
     .toast.show { opacity: 1; }
   </style>
 </head>
-<body>
+<body data-theme="rose">
 
   <div id="toast" class="toast"></div>
 
+  <!-- TELA DE BOAS-VINDAS -->
+  <section id="welcomeScreen">
+    <div class="welcome-wrap">
+      <span class="welcome-badge">✨ Bem-vindo(a) ao seu novo app</span>
+      <h1>Configure sua agenda em 30 segundos</h1>
+      <p class="sub">Escolha sua área de atuação para adaptarmos as cores, serviços e fichas automaticamente para você.</p>
+
+      <label>1. Qual é a sua área?</label>
+      <div class="niche-grid" id="nicheGrid">
+        <div class="niche-card selected" data-niche="lash" onclick="selectOnboardingNiche('lash', this)">
+          <span class="n-icon">👁️</span>
+          <span class="n-title">Lash & Sobrancelhas</span>
+          <span class="n-desc">Lash lifting, extensão, brow</span>
+        </div>
+        <div class="niche-card" data-niche="nails" onclick="selectOnboardingNiche('nails', this)">
+          <span class="n-icon">💅</span>
+          <span class="n-title">Nail Designer</span>
+          <span class="n-desc">Gel, fibra, esmaltação, pé e mão</span>
+        </div>
+        <div class="niche-card" data-niche="barber" onclick="selectOnboardingNiche('barber', this)">
+          <span class="n-icon">💈</span>
+          <span class="n-title">Barbearia</span>
+          <span class="n-desc">Corte, barba, pigmentação</span>
+        </div>
+        <div class="niche-card" data-niche="general" onclick="selectOnboardingNiche('general', this)">
+          <span class="n-icon">📅</span>
+          <span class="n-title">Estética / Geral</span>
+          <span class="n-desc">Salão, massagem, atendimento</span>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="form-group">
+          <label>2. Nome do seu Espaço / Negócio</label>
+          <input type="text" id="obStudioName" placeholder="Ex: Studio da Amanda, Barbearia..." />
+        </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Início do dia</label>
+            <input type="time" id="obStartHour" value="08:30" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Fim do dia</label>
+            <input type="time" id="obEndHour" value="19:30" />
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="finishOnboarding()">Começar a usar minha Agenda 🚀</button>
+    </div>
+  </section>
+
+  <!-- APP PRINCIPAL -->
   <header>
     <div class="header-top">
       <div class="brand">
-        <h1 id="studioTitleDisplay">Agenda Lash Studio</h1>
+        <h1 id="studioTitleDisplay">Agenda Pro</h1>
         <span id="fullDateLabel">Carregando...</span>
       </div>
       <label class="date-picker-btn">
@@ -652,19 +848,28 @@
     <!-- TELA 2: CLIENTES -->
     <section id="view-clients" class="view">
       <div class="quick-row">
-        <button class="btn-primary" onclick="openClientModal()">+ Cadastrar Nova Cliente</button>
+        <button class="btn-primary" onclick="openClientModal()">+ Cadastrar Novo(a) Cliente</button>
       </div>
-      <input type="text" class="search-box" id="clientSearch" placeholder="🔍 Buscar cliente por nome ou WhatsApp..." oninput="renderClients()" />
+      <input type="text" class="search-box" id="clientSearch" placeholder="🔍 Buscar por nome ou WhatsApp..." oninput="renderClients()" />
       <div id="clientsList"></div>
     </section>
 
     <!-- TELA 3: AJUSTES -->
     <section id="view-settings" class="view">
       <div class="settings-group">
-        <h3>⚙️ Meu Estúdio & Horário</h3>
+        <h3>🎨 Identidade, Confirmação & Horário</h3>
         <div class="form-group">
-          <label>Nome do Estúdio / Profissional</label>
-          <input type="text" id="cfgStudioName" placeholder="Ex: Studio Lash" />
+          <label>Nome do Negócio (aparece na confirmação do WhatsApp)</label>
+          <input type="text" id="cfgStudioName" />
+        </div>
+        <div class="form-group">
+          <label>Tema Visual</label>
+          <select id="cfgTheme">
+            <option value="rose">Rosê / Estética & Lash</option>
+            <option value="nails">Lavanda / Nail Design</option>
+            <option value="barber">Grafite / Barbearia</option>
+            <option value="neutral">Verde Petróleo / Geral</option>
+          </select>
         </div>
         <div class="form-row">
           <div class="form-group">
@@ -687,19 +892,19 @@
       </div>
 
       <div class="settings-group">
-        <h3>✨ Procedimentos & Duração</h3>
+        <h3>✨ Serviços & Duração</h3>
         <div id="servicesList"></div>
         <div class="form-row" style="margin-top:12px;">
-          <input type="text" id="newSrvName" placeholder="Ex: Lash + Brow" />
-          <input type="number" id="newSrvDur" placeholder="Min (ex: 90)" style="max-width:110px;" />
+          <input type="text" id="newSrvName" placeholder="Nome do serviço" />
+          <input type="number" id="newSrvDur" placeholder="Min (ex: 60)" style="max-width:110px;" />
         </div>
-        <button class="btn-outline" style="width:100%;" onclick="addService()">+ Adicionar Procedimento</button>
+        <button class="btn-outline" style="width:100%;" onclick="addService()">+ Adicionar Serviço</button>
       </div>
 
       <div class="settings-group">
-        <h3>💾 Backup de Segurança</h3>
+        <h3>💾 Backup & Trocar Segmento</h3>
         <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;">
-          Salve uma cópia da sua agenda para não perder nada ao trocar de celular ou limpar o navegador.
+          Salve uma cópia de segurança dos seus horários e clientes no celular.
         </p>
         <div class="form-row">
           <button class="btn-outline" onclick="exportBackup()">⬇️ Baixar Backup</button>
@@ -708,6 +913,9 @@
             <input type="file" accept=".json" onchange="importBackup(event)" style="display:none;" />
           </label>
         </div>
+        <button class="btn-outline" style="width:100%;margin-top:8px;" onclick="reopenWelcome()">
+          🔄 Reabrir Tela de Boas-Vindas (Trocar Área)
+        </button>
       </div>
     </section>
   </main>
@@ -720,7 +928,7 @@
       Agenda
     </button>
     <button class="nav-btn" onclick="switchTab('clients', this)">
-      <span class="nav-icon">👩🏻</span>
+      <span class="nav-icon">👥</span>
       Clientes
     </button>
     <button class="nav-btn" onclick="switchTab('settings', this)">
@@ -739,19 +947,19 @@
       <input type="hidden" id="editApptId" />
 
       <div class="form-group">
-        <label>Procedimento</label>
+        <label>Serviço</label>
         <div class="service-chips" id="modalServiceChips"></div>
       </div>
 
       <div class="form-group">
-        <label>Nome da Cliente</label>
+        <label>Nome do(a) Cliente</label>
         <input type="text" id="apptClientName" list="clientsDatalist" placeholder="Digite ou selecione..." oninput="autoFillClientPhone()" />
         <datalist id="clientsDatalist"></datalist>
       </div>
 
       <div class="form-group">
-        <label>WhatsApp (com DDD)</label>
-        <input type="tel" id="apptClientPhone" placeholder="(51) 99999-9999" />
+        <label>WhatsApp do(a) Cliente (com DDD)</label>
+        <input type="tel" id="apptClientPhone" placeholder="Ex: 51 99999-9999" />
       </div>
 
       <div class="form-row">
@@ -765,7 +973,7 @@
         </div>
         <div class="form-group">
           <label>Duração (min)</label>
-          <input type="number" id="apptDuration" value="75" />
+          <input type="number" id="apptDuration" value="60" />
         </div>
       </div>
 
@@ -779,11 +987,12 @@
       </div>
 
       <div class="form-group">
-        <label>Observação rápida (opcional)</label>
-        <input type="text" id="apptObs" placeholder="Ex: Molde M, olho sensível, sinal pago..." />
+        <label>Observação / Informações do(a) Cliente</label>
+        <input type="text" id="apptObs" placeholder="Ex: Detalhe do procedimento, preferência..." />
       </div>
 
-      <button class="btn-primary" onclick="saveAppointment()">Salvar na Agenda</button>
+      <button class="btn-primary" onclick="saveAppointment(false)">Salvar Agendamento</button>
+      <button class="btn-whats" onclick="saveAppointment(true)">💬 Salvar e Enviar Confirmação no WhatsApp</button>
     </div>
   </div>
 
@@ -812,91 +1021,188 @@
     </div>
   </div>
 
-  <!-- MODAL: FICHA DA CLIENTE -->
+  <!-- MODAL: FICHA DO CLIENTE -->
   <div class="modal-backdrop" id="clientModal">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h3 id="clientModalTitle">Ficha Técnica da Cliente</h3>
+        <h3 id="clientModalTitle">Ficha do(a) Cliente</h3>
         <button class="close-btn" onclick="closeModal('clientModal')">✕</button>
       </div>
       <input type="hidden" id="editClientId" />
       <div class="form-group">
         <label>Nome Completo</label>
-        <input type="text" id="cliName" placeholder="Ex: Ana Paula" />
+        <input type="text" id="cliName" placeholder="Nome do cliente" />
       </div>
       <div class="form-group">
-        <label>WhatsApp</label>
-        <input type="tel" id="cliPhone" placeholder="(51) 99999-9999" />
+        <label>WhatsApp (com DDD)</label>
+        <input type="tel" id="cliPhone" placeholder="Ex: 51 99999-9999" />
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label>Molde / Haste Padrão</label>
-          <select id="cliMold">
-            <option value="">Não definido</option>
-            <option value="S">Molde S (Curvatura intensa)</option>
-            <option value="M">Molde M (Curvatura média)</option>
-            <option value="M1">Molde M1</option>
-            <option value="M2">Molde M2</option>
-            <option value="L">Molde L (Fios longos)</option>
-          </select>
+          <label id="lblTechField1">Preferência / Padrão</label>
+          <input type="text" id="cliTech1" placeholder="Ex: Molde M / Pente 2" />
         </div>
         <div class="form-group">
-          <label>Tempo de Ação (Passo 1/2)</label>
-          <input type="text" id="cliTiming" placeholder="Ex: 10min / 8min" />
+          <label id="lblTechField2">Detalhe Técnico</label>
+          <input type="text" id="cliTech2" placeholder="Ex: 10min / Cor" />
         </div>
       </div>
       <div class="form-group">
-        <label>Alergias / Observações de Fios</label>
-        <textarea id="cliNotes" rows="3" placeholder="Ex: Fios grossos, usa tintura preto azulado, retorno ideal em 35 dias..."></textarea>
+        <label>Observações / Informações do(a) Cliente</label>
+        <textarea id="cliNotes" rows="3" placeholder="Alergias, preferências, observações importantes..."></textarea>
       </div>
       <button class="btn-primary" onclick="saveClient()">Salvar Ficha</button>
       <button class="btn-outline" id="btnScheduleReturn" style="width:100%;margin-top:10px;display:none;" onclick="scheduleReturnFromClient()">
-        📅 Agendar Retorno (+35 dias)
+        📅 Agendar Retorno
       </button>
     </div>
   </div>
 
   <script>
-    // Estado Inicial
+    const NICHE_PRESETS = {
+      lash: {
+        theme: "rose",
+        themeColor: "#b76e79",
+        defaultName: "Studio da Amanda",
+        tech1Label: "Molde / Curvatura",
+        tech1Placeholder: "Ex: Molde M, M1, L...",
+        tech2Label: "Tempo de Ação",
+        tech2Placeholder: "Ex: 10min / 8min",
+        returnDays: 35,
+        services: [
+          { id: "s1", name: "Lash Lifting", duration: 75 },
+          { id: "s2", name: "Lash Lifting + Tintura", duration: 90 },
+          { id: "s3", name: "Design de Sobrancelhas", duration: 40 },
+          { id: "s4", name: "Brow Lamination", duration: 60 }
+        ]
+      },
+      nails: {
+        theme: "nails",
+        themeColor: "#8a56ac",
+        defaultName: "Meu Espaço Nails",
+        tech1Label: "Formato / Técnica",
+        tech1Placeholder: "Ex: Amendoada, Quadrada, Fibra...",
+        tech2Label: "Cor / Gel Favorito",
+        tech2Placeholder: "Ex: Nude rosado, Francesinha...",
+        returnDays: 21,
+        services: [
+          { id: "s1", name: "Alongamento em Gel / Fibra", duration: 120 },
+          { id: "s2", name: "Manutenção de Gel", duration: 90 },
+          { id: "s3", name: "Esmaltação em Gel", duration: 60 },
+          { id: "s4", name: "Manicure & Pedicure", duration: 75 }
+        ]
+      },
+      barber: {
+        theme: "barber",
+        themeColor: "#1e293b",
+        defaultName: "Minha Barbearia",
+        tech1Label: "Corte / Pente",
+        tech1Placeholder: "Ex: Degradê navalhado, Pente 2...",
+        tech2Label: "Barba / Acabamento",
+        tech2Placeholder: "Ex: Barba alinhada, Sobrancelha...",
+        returnDays: 15,
+        services: [
+          { id: "s1", name: "Corte Masculino", duration: 40 },
+          { id: "s2", name: "Corte + Barba", duration: 60 },
+          { id: "s3", name: "Barba Completa", duration: 30 },
+          { id: "s4", name: "Corte + Sobrancelha", duration: 45 }
+        ]
+      },
+      general: {
+        theme: "neutral",
+        themeColor: "#0f766e",
+        defaultName: "Minha Agenda Pro",
+        tech1Label: "Preferência Principal",
+        tech1Placeholder: "Ex: Tipo de atendimento...",
+        tech2Label: "Detalhe Extra",
+        tech2Placeholder: "Ex: Produto / Observação...",
+        returnDays: 30,
+        services: [
+          { id: "s1", name: "Atendimento Padrão", duration: 60 },
+          { id: "s2", name: "Sessão Completa", duration: 90 },
+          { id: "s3", name: "Retorno / Manutenção", duration: 45 }
+        ]
+      }
+    };
+
     const DEFAULT_STATE = {
+      onboarded: false,
+      niche: "lash",
       settings: {
-        studioName: "Agenda Lash Studio",
+        studioName: "Agenda Pro",
+        theme: "rose",
         startHour: "08:30",
         endHour: "19:30",
         slotStep: 30
       },
-      services: [
-        { id: "s1", name: "Lash Lifting", duration: 75 },
-        { id: "s2", name: "Lash Lifting + Tintura", duration: 90 },
-        { id: "s3", name: "Nutrição / Hidratação", duration: 45 },
-        { id: "s4", name: "Design de Sobrancelhas", duration: 40 }
-      ],
+      services: NICHE_PRESETS.lash.services,
       appointments: [],
       clients: []
     };
 
     let state = loadState();
     let selectedDate = getTodayStr();
-    let selectedServiceName = state.services[0]?.name || "Lash Lifting";
+    let selectedServiceName = state.services[0]?.name || "Atendimento";
+    let onboardingNiche = "lash";
 
     function loadState() {
       try {
-        const raw = localStorage.getItem("lash_agenda_v1");
+        const raw = localStorage.getItem("agenda_pro_v3");
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-        const parsed = JSON.parse(raw);
-        return { ...DEFAULT_STATE, ...parsed };
+        return { ...DEFAULT_STATE, ...JSON.parse(raw) };
       } catch {
         return JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
     }
 
     function saveState() {
-      localStorage.setItem("lash_agenda_v1", JSON.stringify(state));
+      localStorage.setItem("agenda_pro_v3", JSON.stringify(state));
+    }
+
+    function applyTheme(themeName) {
+      document.body.setAttribute("data-theme", themeName || "rose");
+      const colors = { rose: "#b76e79", nails: "#8a56ac", barber: "#1e293b", neutral: "#0f766e" };
+      document.getElementById("metaThemeColor").setAttribute("content", colors[themeName] || "#b76e79");
+    }
+
+    function selectOnboardingNiche(niche, el) {
+      onboardingNiche = niche;
+      document.querySelectorAll(".niche-card").forEach(c => c.classList.remove("selected"));
+      el.classList.add("selected");
+      applyTheme(NICHE_PRESETS[niche].theme);
+    }
+
+    function finishOnboarding() {
+      const preset = NICHE_PRESETS[onboardingNiche] || NICHE_PRESETS.general;
+      const customName = document.getElementById("obStudioName").value.trim();
+
+      state.onboarded = true;
+      state.niche = onboardingNiche;
+      state.settings.studioName = customName || preset.defaultName;
+      state.settings.theme = preset.theme;
+      state.settings.startHour = document.getElementById("obStartHour").value || "08:30";
+      state.settings.endHour = document.getElementById("obEndHour").value || "19:30";
+
+      if (state.appointments.length === 0) {
+        state.services = JSON.parse(JSON.stringify(preset.services));
+      }
+
+      saveState();
+      document.getElementById("welcomeScreen").classList.remove("active");
+      applyTheme(state.settings.theme);
+      renderAll();
+      showToast("Agenda configurada! 🚀");
+    }
+
+    function reopenWelcome() {
+      document.getElementById("obStudioName").value = state.settings.studioName;
+      document.getElementById("obStartHour").value = state.settings.startHour;
+      document.getElementById("obEndHour").value = state.settings.endHour;
+      document.getElementById("welcomeScreen").classList.add("active");
     }
 
     function getTodayStr() {
-      const d = new Date();
-      return d.toISOString().split("T")[0];
+      return new Date().toISOString().split("T")[0];
     }
 
     function showToast(msg) {
@@ -906,7 +1212,6 @@
       setTimeout(() => t.classList.remove("show"), 2600);
     }
 
-    // Conversões de Hora
     function timeToMins(str) {
       const [h, m] = str.split(":").map(Number);
       return h * 60 + m;
@@ -918,7 +1223,40 @@
       return `${h}:${m}`;
     }
 
-    // Navegação de Abas
+    // Formata telefone BR para wa.me
+    function formatWhatsAppNumber(rawPhone) {
+      let digits = (rawPhone || "").replace(/\D/g, "");
+      if (!digits) return null;
+      if (digits.startsWith("0")) digits = digits.slice(1);
+      if (!digits.startsWith("55")) digits = "55" + digits;
+      return digits;
+    }
+
+    function buildConfirmationMessage(appt) {
+      const [y, m, d] = appt.date.split("-");
+      const firstName = appt.clientName.trim().split(" ")[0];
+      return (
+        `Olá, ${firstName}! ✨\n` +
+        `Seu agendamento em *${state.settings.studioName}* está confirmado:\n\n` +
+        `📅 *Data:* ${d}/${m}/${y}\n` +
+        `⏰ *Horário:* ${appt.time}\n` +
+        `✨ *Serviço:* ${appt.service}\n\n` +
+        `Qualquer dúvida ou alteração, é só chamar por aqui!`
+      );
+    }
+
+    function openWhatsAppConfirmation(appt) {
+      const waNumber = formatWhatsAppNumber(appt.phone);
+      const text = buildConfirmationMessage(appt);
+      if (!waNumber) {
+        navigator.clipboard?.writeText(text).catch(() => {});
+        showToast("Sem WhatsApp no cadastro — mensagem copiada!");
+        return;
+      }
+      const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
+      window.open(url, "_blank");
+    }
+
     function switchTab(tab, btn) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
@@ -928,9 +1266,9 @@
       if (tab === "settings") renderSettings();
     }
 
-    // Renderização do Cabeçalho e Semana
     function renderHeader() {
       document.getElementById("studioTitleDisplay").textContent = state.settings.studioName;
+      document.title = state.settings.studioName;
       document.getElementById("datePickerInput").value = selectedDate;
 
       const [y, m, d] = selectedDate.split("-").map(Number);
@@ -974,7 +1312,6 @@
       }
     });
 
-    // Renderização da Linha do Tempo
     function renderTimeline() {
       const container = document.getElementById("timelineContainer");
       container.innerHTML = "";
@@ -991,7 +1328,6 @@
       let freeCount = 0;
 
       while (cursor < endMins) {
-        // Verifica se há agendamento começando neste cursor ou cobrindo este momento
         const overlapping = dayAppts.find(a => {
           const aStart = timeToMins(a.time);
           const aEnd = aStart + Number(a.duration);
@@ -1004,7 +1340,6 @@
           container.appendChild(createBookedCard(overlapping));
           cursor = Math.max(cursor + step, aEnd);
         } else {
-          // Verifica se o próximo agendamento começa antes de cursor + step
           const nextAppt = dayAppts.find(a => timeToMins(a.time) > cursor && timeToMins(a.time) < cursor + step);
           if (nextAppt) {
             cursor = timeToMins(nextAppt.time);
@@ -1053,18 +1388,7 @@
       }
 
       card.className = `slot-booked ${appt.status === "concluido" ? "done" : ""}`;
-      const statusLabels = {
-        confirmado: "Confirmado",
-        pendente: "Pendente",
-        concluido: "Concluído"
-      };
-
-      const cleanPhone = (appt.phone || "").replace(/\D/g, "");
-      const [y, m, d] = appt.date.split("-");
-      const msg = encodeURIComponent(
-        `Oi ${appt.clientName.split(" ")[0]}! ✨ Passando para confirmar seu horário de *${appt.service}* dia *${d}/${m}* às *${appt.time}*. Tudo certo por aí?`
-      );
-      const whatsUrl = cleanPhone ? `https://wa.me/55${cleanPhone}?text=${msg}` : null;
+      const statusLabels = { confirmado: "Confirmado", pendente: "Pendente", concluido: "Concluído" };
 
       card.innerHTML = `
         <div class="booked-top">
@@ -1073,9 +1397,10 @@
         </div>
         <div class="booked-client">${appt.clientName}</div>
         <div class="booked-service">✨ ${appt.service}</div>
+        ${appt.phone ? `<div class="booked-phone">📱 ${appt.phone}</div>` : ""}
         ${appt.obs ? `<div class="booked-obs">📝 ${appt.obs}</div>` : ""}
         <div class="booked-actions">
-          ${whatsUrl ? `<a class="action-chip chip-whats" href="${whatsUrl}" target="_blank">💬 WhatsApp</a>` : ""}
+          <button class="action-chip chip-whats" onclick="sendWhatsAppById('${appt.id}')">💬 Confirmar WhatsApp</button>
           <button class="action-chip chip-edit" onclick="editAppointment('${appt.id}')">Editar</button>
           <button class="action-chip chip-del" onclick="deleteAppointment('${appt.id}')">🗑️</button>
         </div>
@@ -1083,7 +1408,11 @@
       return card;
     }
 
-    // Copiar Horários Livres para Stories
+    function sendWhatsAppById(id) {
+      const appt = state.appointments.find(a => a.id === id);
+      if (appt) openWhatsAppConfirmation(appt);
+    }
+
     function copyAvailableForStories() {
       const dayAppts = state.appointments
         .filter(a => a.date === selectedDate)
@@ -1091,7 +1420,7 @@
 
       const startMins = timeToMins(state.settings.startHour);
       const endMins = timeToMins(state.settings.endHour);
-      const defaultDur = state.services[0]?.duration || 75;
+      const defaultDur = state.services[0]?.duration || 60;
       const step = Number(state.settings.slotStep) || 30;
 
       const freeSlots = [];
@@ -1106,7 +1435,7 @@
 
         if (!conflict) {
           freeSlots.push(minsToTime(cursor));
-          cursor += defaultDur; // Evita listar horários colados impossíveis
+          cursor += defaultDur;
         } else {
           const aEnd = timeToMins(conflict.time) + Number(conflict.duration);
           cursor = Math.max(cursor + step, aEnd);
@@ -1125,16 +1454,13 @@
 
       const text = `✨ Horários disponíveis para ${dow} (${dateShort}):\n\n` +
         freeSlots.map(h => `• ${h}`).join("\n") +
-        `\n\nMe chama aqui para garantir o seu! 🤍`;
+        `\n\nMe chama aqui para garantir o seu!`;
 
       navigator.clipboard.writeText(text).then(() => {
         showToast("Horários copiados! Cole nos Stories ✨");
-      }).catch(() => {
-        alert(text);
-      });
+      }).catch(() => alert(text));
     }
 
-    // Modal de Agendamento
     function openBookingModal(prefillTime = "09:00") {
       document.getElementById("editApptId").value = "";
       document.getElementById("bookingModalTitle").textContent = "Novo Agendamento";
@@ -1172,7 +1498,7 @@
     function renderServiceChips(activeName, updateDuration = true) {
       const box = document.getElementById("modalServiceChips");
       box.innerHTML = "";
-      selectedServiceName = activeName || state.services[0]?.name || "Lash Lifting";
+      selectedServiceName = activeName || state.services[0]?.name || "Atendimento";
 
       state.services.forEach(srv => {
         const chip = document.createElement("button");
@@ -1207,13 +1533,13 @@
       const found = state.clients.find(c => c.name.toLowerCase() === name);
       if (found) {
         if (found.phone) document.getElementById("apptClientPhone").value = found.phone;
-        if (found.mold && !document.getElementById("apptObs").value) {
-          document.getElementById("apptObs").value = `Molde ${found.mold}${found.timing ? " • " + found.timing : ""}`;
+        if (found.tech1 && !document.getElementById("apptObs").value) {
+          document.getElementById("apptObs").value = `${found.tech1}${found.tech2 ? " • " + found.tech2 : ""}`;
         }
       }
     }
 
-    function saveAppointment() {
+    function saveAppointment(shouldSendWhats = false) {
       const id = document.getElementById("editApptId").value;
       const clientName = document.getElementById("apptClientName").value.trim();
       const phone = document.getElementById("apptClientPhone").value.trim();
@@ -1228,7 +1554,6 @@
         return;
       }
 
-      // Validação de choque de horário
       const newStart = timeToMins(time);
       const newEnd = newStart + duration;
       const conflict = state.appointments.find(a => {
@@ -1245,6 +1570,7 @@
         if (!ok) return;
       }
 
+      let apptObj;
       if (id) {
         const idx = state.appointments.findIndex(a => a.id === id);
         if (idx > -1) {
@@ -1252,25 +1578,28 @@
             ...state.appointments[idx],
             clientName, phone, date, time, duration, service: selectedServiceName, status, obs
           };
+          apptObj = state.appointments[idx];
         }
       } else {
-        state.appointments.push({
+        apptObj = {
           id: "ap_" + Date.now(),
           clientName, phone, date, time, duration,
           service: selectedServiceName,
           status, obs, isBlock: false
-        });
+        };
+        state.appointments.push(apptObj);
       }
 
-      // Salva cliente automaticamente se ainda não existir
-      const exists = state.clients.some(c => c.name.toLowerCase() === clientName.toLowerCase());
-      if (!exists) {
+      const existingIdx = state.clients.findIndex(c => c.name.toLowerCase() === clientName.toLowerCase());
+      if (existingIdx > -1) {
+        if (phone) state.clients[existingIdx].phone = phone;
+      } else {
         state.clients.push({
           id: "cl_" + Date.now(),
           name: clientName,
           phone,
-          mold: "",
-          timing: "",
+          tech1: "",
+          tech2: "",
           notes: ""
         });
       }
@@ -1280,6 +1609,10 @@
       closeModal("bookingModal");
       renderAll();
       showToast("Agendamento salvo! ✨");
+
+      if (shouldSendWhats && apptObj) {
+        openWhatsAppConfirmation(apptObj);
+      }
     }
 
     function deleteAppointment(id) {
@@ -1290,7 +1623,6 @@
       showToast("Removido da agenda");
     }
 
-    // Bloqueio Rápido
     function openBlockModal() {
       document.getElementById("blockModal").classList.add("open");
     }
@@ -1315,7 +1647,6 @@
       showToast("Horário bloqueado");
     }
 
-    // Clientes & Ficha Técnica
     function renderClients() {
       const q = document.getElementById("clientSearch").value.toLowerCase();
       const list = document.getElementById("clientsList");
@@ -1326,7 +1657,7 @@
         .sort((a, b) => a.name.localeCompare(b.name));
 
       if (filtered.length === 0) {
-        list.innerHTML = `<p style="text-align:center;color:var(--text-muted);margin-top:24px;">Nenhuma cliente encontrada.</p>`;
+        list.innerHTML = `<p style="text-align:center;color:var(--text-muted);margin-top:24px;">Nenhum(a) cliente encontrado(a).</p>`;
         return;
       }
 
@@ -1342,8 +1673,8 @@
             <span style="font-size:0.8rem;color:var(--primary);font-weight:700;">Ficha ›</span>
           </div>
           <div class="lash-tags">
-            ${c.mold ? `<span class="lash-tag">Molde ${c.mold}</span>` : ""}
-            ${c.timing ? `<span class="lash-tag">⏱️ ${c.timing}</span>` : ""}
+            ${c.tech1 ? `<span class="lash-tag">${c.tech1}</span>` : ""}
+            ${c.tech2 ? `<span class="lash-tag">${c.tech2}</span>` : ""}
             ${c.notes ? `<span class="lash-tag">📝 ${c.notes.slice(0, 32)}${c.notes.length > 32 ? "..." : ""}</span>` : ""}
           </div>
         `;
@@ -1353,24 +1684,32 @@
     }
 
     function openClientModal(id = null) {
+      const preset = NICHE_PRESETS[state.niche] || NICHE_PRESETS.general;
+      document.getElementById("lblTechField1").textContent = preset.tech1Label;
+      document.getElementById("cliTech1").placeholder = preset.tech1Placeholder;
+      document.getElementById("lblTechField2").textContent = preset.tech2Label;
+      document.getElementById("cliTech2").placeholder = preset.tech2Placeholder;
+
       const btnReturn = document.getElementById("btnScheduleReturn");
+      btnReturn.textContent = `📅 Agendar Retorno (+${preset.returnDays} dias)`;
+
       if (id) {
         const c = state.clients.find(x => x.id === id);
         document.getElementById("editClientId").value = c.id;
-        document.getElementById("clientModalTitle").textContent = "Ficha Técnica";
+        document.getElementById("clientModalTitle").textContent = "Ficha do(a) Cliente";
         document.getElementById("cliName").value = c.name;
         document.getElementById("cliPhone").value = c.phone || "";
-        document.getElementById("cliMold").value = c.mold || "";
-        document.getElementById("cliTiming").value = c.timing || "";
+        document.getElementById("cliTech1").value = c.tech1 || "";
+        document.getElementById("cliTech2").value = c.tech2 || "";
         document.getElementById("cliNotes").value = c.notes || "";
         btnReturn.style.display = "block";
       } else {
         document.getElementById("editClientId").value = "";
-        document.getElementById("clientModalTitle").textContent = "Nova Cliente";
+        document.getElementById("clientModalTitle").textContent = "Novo(a) Cliente";
         document.getElementById("cliName").value = "";
         document.getElementById("cliPhone").value = "";
-        document.getElementById("cliMold").value = "";
-        document.getElementById("cliTiming").value = "";
+        document.getElementById("cliTech1").value = "";
+        document.getElementById("cliTech2").value = "";
         document.getElementById("cliNotes").value = "";
         btnReturn.style.display = "none";
       }
@@ -1381,20 +1720,20 @@
       const id = document.getElementById("editClientId").value;
       const name = document.getElementById("cliName").value.trim();
       const phone = document.getElementById("cliPhone").value.trim();
-      const mold = document.getElementById("cliMold").value;
-      const timing = document.getElementById("cliTiming").value.trim();
+      const tech1 = document.getElementById("cliTech1").value.trim();
+      const tech2 = document.getElementById("cliTech2").value.trim();
       const notes = document.getElementById("cliNotes").value.trim();
 
       if (!name) {
-        showToast("Informe o nome da cliente");
+        showToast("Informe o nome do(a) cliente");
         return;
       }
 
       if (id) {
         const idx = state.clients.findIndex(c => c.id === id);
-        if (idx > -1) state.clients[idx] = { id, name, phone, mold, timing, notes };
+        if (idx > -1) state.clients[idx] = { id, name, phone, tech1, tech2, notes };
       } else {
-        state.clients.push({ id: "cl_" + Date.now(), name, phone, mold, timing, notes });
+        state.clients.push({ id: "cl_" + Date.now(), name, phone, tech1, tech2, notes });
       }
 
       saveState();
@@ -1404,11 +1743,12 @@
     }
 
     function scheduleReturnFromClient() {
+      const preset = NICHE_PRESETS[state.niche] || NICHE_PRESETS.general;
       const name = document.getElementById("cliName").value;
       const phone = document.getElementById("cliPhone").value;
-      const mold = document.getElementById("cliMold").value;
+      const tech1 = document.getElementById("cliTech1").value;
       const future = new Date();
-      future.setDate(future.getDate() + 35);
+      future.setDate(future.getDate() + preset.returnDays);
       const futureIso = future.toISOString().split("T")[0];
 
       closeModal("clientModal");
@@ -1418,12 +1758,12 @@
       document.getElementById("apptClientName").value = name;
       document.getElementById("apptClientPhone").value = phone;
       document.getElementById("apptDate").value = futureIso;
-      document.getElementById("apptObs").value = mold ? `Retorno • Molde ${mold}` : "Retorno Lash";
+      document.getElementById("apptObs").value = tech1 ? `Retorno • ${tech1}` : "Retorno";
     }
 
-    // Configurações & Backup
     function renderSettings() {
       document.getElementById("cfgStudioName").value = state.settings.studioName;
+      document.getElementById("cfgTheme").value = state.settings.theme || "rose";
       document.getElementById("cfgStartHour").value = state.settings.startHour;
       document.getElementById("cfgEndHour").value = state.settings.endHour;
       document.getElementById("cfgSlotStep").value = state.settings.slotStep;
@@ -1442,10 +1782,12 @@
     }
 
     function saveSettings() {
-      state.settings.studioName = document.getElementById("cfgStudioName").value.trim() || "Agenda Lash Studio";
+      state.settings.studioName = document.getElementById("cfgStudioName").value.trim() || "Agenda Pro";
+      state.settings.theme = document.getElementById("cfgTheme").value;
       state.settings.startHour = document.getElementById("cfgStartHour").value || "08:30";
       state.settings.endHour = document.getElementById("cfgEndHour").value || "19:30";
       state.settings.slotStep = Number(document.getElementById("cfgSlotStep").value) || 30;
+      applyTheme(state.settings.theme);
       saveState();
       renderAll();
       showToast("Configurações salvas!");
@@ -1463,7 +1805,7 @@
       document.getElementById("newSrvDur").value = "";
       saveState();
       renderSettings();
-      showToast("Procedimento adicionado!");
+      showToast("Serviço adicionado!");
     }
 
     function removeService(idx) {
@@ -1477,7 +1819,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `backup-agenda-lash-${getTodayStr()}.json`;
+      a.download = `backup-agenda-${getTodayStr()}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -1492,6 +1834,7 @@
           if (data.appointments && data.settings) {
             state = data;
             saveState();
+            applyTheme(state.settings.theme);
             renderAll();
             renderSettings();
             showToast("Backup restaurado com sucesso!");
@@ -1512,7 +1855,11 @@
       renderTimeline();
     }
 
-    // Registra Service Worker para funcionar como App instalado (PWA)
+    applyTheme(state.settings.theme);
+    if (!state.onboarded) {
+      document.getElementById("welcomeScreen").classList.add("active");
+    }
+
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
