@@ -1,5 +1,4 @@
-name: Build APK
-
+name: Build Android APK
 on:
   push:
     branches: [ main ]
@@ -9,13 +8,13 @@ jobs:
   build-apk:
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar arquivos do repositório
+      - name: Baixar código
         uses: actions/checkout@v4
 
       - name: Configurar Node e Java
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: 20
 
       - name: Configurar Java 17
         uses: actions/setup-java@v4
@@ -23,16 +22,16 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Montar estrutura Android com Capacitor
+      - name: Preparar pasta www e instalar Capacitor
         run: |
           mkdir -p www
-          cp index.html manifest.json sw.js www/ 2>/dev/null || true
-          cp icon.png www/ 2>/dev/null || true
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Agenda Pro" "com.witt.agendapro" --web-dir=www
+          cp index.html manifest.json sw.js www/
+          npm install
+
+      - name: Montar estrutura Android com Capacitor
+        run: |
           npx cap add android
-          npx cap copy android
+          npx cap sync android
 
       - name: Gerar APK Debug
         run: |
@@ -43,5 +42,5 @@ jobs:
       - name: Disponibilizar APK para download
         uses: actions/upload-artifact@v4
         with:
-          name: AgendaPro-APK
+          name: app-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
