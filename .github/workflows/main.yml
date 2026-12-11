@@ -25,7 +25,9 @@ jobs:
       - name: Preparar pasta www e instalar Capacitor
         run: |
           mkdir -p www
-          cp index.html manifest.json sw.js www/
+          [ -f index.html ] && cp index.html www/index.html || cp Index.html www/index.html
+          [ -f manifest.json ] && cp manifest.json www/ || true
+          [ -f sw.js ] && cp sw.js www/ || true
           npm install
 
       - name: Montar estrutura Android com Capacitor
