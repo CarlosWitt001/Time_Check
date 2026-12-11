@@ -1,6 +1,6 @@
 {
-  "appId": "com.carloswitt.agendalash",
-  "appName": "AgendaLash",
+  "appId": "com.carloswitt.timecheck",
+  "appName": "TimeCheck",
   "webDir": "www",
   "bundledWebRuntime": false
 }
