@@ -3,12 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" id="metaThemeColor" content="#b76e79" />
+  <meta name="theme-color" id="metaThemeColor" content="#0c0a0b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>TimeCheck</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon.png" />
+
+  <!-- Firebase SDK (Compat para funcionar direto sem bundler) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
   <style>
     :root {
       --bg: #faf7f5;
@@ -156,6 +162,114 @@
       transition: background 0.2s ease, color 0.2s ease;
     }
 
+    /* TELA DE LOGIN / SINCRONIZAÇÃO */
+    #authScreen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 250;
+      overflow-y: auto;
+      padding: 28px 20px 40px;
+      display: none;
+    }
+
+    #authScreen.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .auth-brand {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .auth-brand img {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .auth-brand h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .auth-brand p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .auth-tabs {
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 16px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 9px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .auth-error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .auth-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      gap: 8px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary-dark);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* TELA DE BOAS-VINDAS / CRIAR NOVA AGENDA */
     #welcomeScreen {
       position: fixed;
       inset: 0;
@@ -309,6 +423,19 @@
       flex-shrink: 0;
     }
 
+    .sync-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .sync-dot.online { background: var(--success); }
+    .sync-dot.syncing { background: var(--warning); }
+
     .brand span.date-sub {
       display: block;
       font-size: 0.78rem;
@@ -354,7 +481,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
       padding: 12px 14px;
       border: 1.5px solid var(--border);
       border-radius: 14px;
@@ -373,7 +501,7 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
-      flex: 1;
+      flex: 1 1 180px;
     }
 
     .workspace-item-icon {
@@ -390,6 +518,13 @@
     .workspace-item-meta {
       font-size: 0.75rem;
       color: var(--text-muted);
+    }
+
+    .workspace-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .workspace-badge-active {
@@ -765,6 +900,18 @@
       color: var(--primary-dark);
     }
 
+    .account-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
     .form-row {
       display: flex;
       gap: 10px;
@@ -810,6 +957,11 @@
       font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-whats {
@@ -982,6 +1134,41 @@
 
   <div id="toast" class="toast"></div>
 
+  <!-- TELA DE LOGIN / SINCRONIZAÇÃO NA NUVEM -->
+  <section id="authScreen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="icon.png" alt="TimeCheck" onerror="this.style.display='none'" />
+        <h1>TimeCheck</h1>
+        <p>Sua agenda sincronizada entre celular e computador</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabLogin" onclick="setAuthMode('login')">Entrar</button>
+        <button type="button" class="auth-tab" id="tabRegister" onclick="setAuthMode('register')">Criar Conta</button>
+      </div>
+
+      <div id="authErrorBox" class="auth-error"></div>
+
+      <form onsubmit="handleAuthSubmit(event)">
+        <div class="form-group">
+          <label>E-mail</label>
+          <input type="email" id="authEmail" placeholder="seuemail@exemplo.com" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label>Senha (mínimo 6 caracteres)</label>
+          <input type="password" id="authPassword" placeholder="••••••" required minlength="6" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn-primary" id="btnAuthSubmit">Entrar na Minha Agenda</button>
+      </form>
+
+      <div class="auth-links">
+        <button type="button" class="link-btn" onclick="handlePasswordReset()">Esqueci minha senha</button>
+        <button type="button" class="link-btn" onclick="continueOfflineMode()">Usar só neste aparelho</button>
+      </div>
+    </div>
+  </section>
+
   <!-- TELA DE BOAS-VINDAS / CRIAR NOVA AGENDA -->
   <section id="welcomeScreen">
     <div class="welcome-wrap">
@@ -1022,7 +1209,7 @@
       <div class="settings-group">
         <div class="form-group">
           <label>2. Nome do Espaço / Agenda</label>
-          <input type="text" id="obStudioName" placeholder="Ex: Barbearia, Tatuador, Lash..." />
+          <input type="text" id="obStudioName" placeholder="Ex: Estética Plenitude, Barbearia, Lash..." />
         </div>
         <div class="form-row" style="margin-bottom:0;">
           <div class="form-group" style="margin-bottom:0;">
@@ -1048,7 +1235,10 @@
           <h1 id="studioTitleDisplay">TimeCheck</h1>
           <span class="switcher-pill" id="workspaceCountBadge">Agendas ▾</span>
         </button>
-        <span class="date-sub" id="fullDateLabel">Carregando...</span>
+        <span class="date-sub">
+          <span class="sync-dot" id="headerSyncDot" title="Status da sincronização"></span>
+          <span id="fullDateLabel">Carregando...</span>
+        </span>
       </div>
       <div class="header-actions">
         <button class="theme-toggle-btn" id="headerThemeBtn" onclick="toggleDarkMode()" title="Alternar tema escuro/claro">☀️</button>
@@ -1092,9 +1282,20 @@
     <!-- TELA 3: AJUSTES -->
     <section id="view-settings" class="view">
       <div class="settings-group">
-        <h3>🗂️ Minhas Agendas (Trocar ou Excluir)</h3>
+        <h3>☁️ Conta & Sincronização (Celular ↔ PC)</h3>
+        <div class="account-box">
+          <div style="min-width:0;">
+            <div style="font-size:0.88rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;" id="accountEmailLabel">Modo Offline</div>
+            <div style="font-size:0.76rem;color:var(--text-muted);margin-top:2px;" id="accountSyncStatus">Entre com e-mail e senha para sincronizar entre aparelhos</div>
+          </div>
+          <button type="button" class="btn-outline" style="flex:0 0 auto;" id="btnAccountAction" onclick="handleAccountAction()">Entrar</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h3>🗂️ Minhas Agendas (Editar, Trocar ou Excluir)</h3>
         <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;">
-          Toque em uma agenda para abrir, use <strong>Excluir</strong> para remover uma agenda que você não quer mais, ou crie uma nova.
+          Use <strong>Editar</strong> para renomear o negócio, <strong>Excluir</strong> para apagar uma agenda, ou toque para abrir.
         </p>
         <div id="settingsWorkspaceList"></div>
         <button class="btn-primary" style="margin-top:4px;" onclick="openNewAgendaFlow()">+ Criar Nova Agenda</button>
@@ -1153,9 +1354,9 @@
       </div>
 
       <div class="settings-group">
-        <h3>💾 Backup Geral</h3>
+        <h3>💾 Backup Manual (Arquivo)</h3>
         <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;">
-          Salve uma cópia de segurança de todas as suas agendas, horários e clientes no celular.
+          Além da nuvem, você pode baixar uma cópia em arquivo JSON quando quiser.
         </p>
         <div class="form-row" style="margin-bottom:0;">
           <button class="btn-outline" onclick="exportBackup()">⬇️ Baixar Backup</button>
@@ -1185,7 +1386,7 @@
     </button>
   </nav>
 
-  <!-- MODAL: TROCAR / EXCLUIR / CRIAR AGENDA -->
+  <!-- MODAL: TROCAR / EDITAR / EXCLUIR / CRIAR AGENDA -->
   <div class="modal-backdrop" id="workspaceModal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -1193,7 +1394,7 @@
         <button class="close-btn" onclick="closeModal('workspaceModal')">✕</button>
       </div>
       <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px;">
-        Selecione uma agenda para abrir ou clique em <strong>Excluir</strong> para remover uma agenda.
+        Toque para abrir, clique em <strong>Editar</strong> para mudar o nome ou <strong>Excluir</strong> para apagar.
       </p>
       <div id="modalWorkspaceList"></div>
       <button class="btn-primary" style="margin-top:6px;" onclick="closeModal('workspaceModal'); openNewAgendaFlow();">
@@ -1234,7 +1435,7 @@
         </div>
         <div class="form-group">
           <label>Início</label>
-          <input type="time" id="apptTime" />
+          <select id="apptTime" class="hour-select"></select>
         </div>
         <div class="form-group">
           <label>Duração (min)</label>
@@ -1277,7 +1478,7 @@
         </div>
         <div class="form-group">
           <label>Novo Horário</label>
-          <input type="time" id="reschedTime" />
+          <select id="reschedTime" class="hour-select"></select>
         </div>
       </div>
       <button class="btn-primary" onclick="confirmReschedule()">Confirmar Novo Horário</button>
@@ -1298,7 +1499,7 @@
       <div class="form-row">
         <div class="form-group">
           <label>Início</label>
-          <input type="time" id="blockStart" value="12:00" />
+          <select id="blockStart" class="hour-select"></select>
         </div>
         <div class="form-group">
           <label>Duração (min)</label>
@@ -1348,12 +1549,42 @@
   </div>
 
   <script>
+    // ==========================================
+    // CONFIGURAÇÃO DO FIREBASE (timecheck-app)
+    // ==========================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBRb4usAzfkYK9GMZJGvCgO2jsonr65GFo",
+      authDomain: "timecheck-app-59fe2.firebaseapp.com",
+      projectId: "timecheck-app-59fe2",
+      storageBucket: "timecheck-app-59fe2.firebasestorage.app",
+      messagingSenderId: "843201143799",
+      appId: "1:843201143799:web:2a2a676a2c5934552404f2",
+      measurementId: "G-190T2D47FH"
+    };
+
+    let fbAuth = null;
+    let fbDb = null;
+    let currentUser = null;
+    let unsubscribeCloud = null;
+    let isApplyingCloudUpdate = false;
+    let authMode = "login";
+
+    try {
+      if (typeof firebase !== "undefined") {
+        firebase.initializeApp(firebaseConfig);
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+        fbDb.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+      }
+    } catch (e) {
+      console.warn("Firebase offline:", e);
+    }
+
     const NICHE_PRESETS = {
       lash: {
         icon: "👁️",
         label: "Lash & Sobrancelhas",
         theme: "rose",
-        themeColor: "#b76e79",
         defaultName: "TimeCheck Lash",
         tech1Label: "Molde / Curvatura",
         tech1Placeholder: "Ex: Molde M, M1, L...",
@@ -1371,7 +1602,6 @@
         icon: "💅",
         label: "Nail Designer",
         theme: "nails",
-        themeColor: "#8a56ac",
         defaultName: "TimeCheck Nails",
         tech1Label: "Formato / Técnica",
         tech1Placeholder: "Ex: Amendoada, Quadrada, Fibra...",
@@ -1389,7 +1619,6 @@
         icon: "💈",
         label: "Barbearia / Tatuador",
         theme: "barber",
-        themeColor: "#1e293b",
         defaultName: "TimeCheck Studio",
         tech1Label: "Corte / Estilo",
         tech1Placeholder: "Ex: Degradê navalhado, Fine line...",
@@ -1407,7 +1636,6 @@
         icon: "📅",
         label: "Estética / Geral",
         theme: "neutral",
-        themeColor: "#0f766e",
         defaultName: "TimeCheck",
         tech1Label: "Preferência Principal",
         tech1Placeholder: "Ex: Tipo de atendimento...",
@@ -1479,32 +1707,13 @@
             return {
               darkMode: parsed.darkMode !== undefined ? Boolean(parsed.darkMode) : true,
               activeWorkspaceId: parsed.activeWorkspaceId,
-              workspaces: parsed.workspaces
+              workspaces: parsed.workspaces,
+              updatedAt: parsed.updatedAt || 0
             };
           }
         }
-        const rawV3 = localStorage.getItem("agenda_pro_v3");
-        if (rawV3) {
-          const old = JSON.parse(rawV3);
-          const ws = createWorkspaceObject(
-            "ws_default",
-            old.niche || "lash",
-            old.settings?.studioName || "TimeCheck",
-            old.settings?.startHour || "08:30",
-            old.settings?.endHour || "19:30"
-          );
-          if (old.settings) ws.settings = { ...ws.settings, ...old.settings };
-          if (Array.isArray(old.services) && old.services.length) ws.services = old.services;
-          if (Array.isArray(old.appointments)) ws.appointments = old.appointments;
-          if (Array.isArray(old.clients)) ws.clients = old.clients;
-          return {
-            darkMode: true,
-            activeWorkspaceId: ws.id,
-            workspaces: old.onboarded ? [ws] : []
-          };
-        }
       } catch {}
-      return { darkMode: true, activeWorkspaceId: null, workspaces: [] };
+      return { darkMode: true, activeWorkspaceId: null, workspaces: [], updatedAt: 0 };
     }
 
     let appStore = loadAppStore();
@@ -1520,6 +1729,17 @@
       return appStore.workspaces.find(w => w.id === appStore.activeWorkspaceId) || appStore.workspaces[0];
     }
 
+    function updateSyncIndicator(status, text) {
+      const dot = document.getElementById("headerSyncDot");
+      const statusLabel = document.getElementById("accountSyncStatus");
+      if (dot) {
+        dot.className = "sync-dot" + (status ? " " + status : "");
+      }
+      if (statusLabel && text) {
+        statusLabel.textContent = text;
+      }
+    }
+
     function saveState() {
       if (appStore.workspaces.length > 0) {
         const idx = appStore.workspaces.findIndex(w => w.id === state.id);
@@ -1528,7 +1748,191 @@
         }
         appStore.activeWorkspaceId = state.id;
       }
+      appStore.updatedAt = Date.now();
       localStorage.setItem("agenda_pro_v4", JSON.stringify(appStore));
+
+      if (currentUser && fbDb && !isApplyingCloudUpdate) {
+        updateSyncIndicator("syncing", "Sincronizando alterações...");
+        fbDb.collection("users").doc(currentUser.uid).set({
+          darkMode: appStore.darkMode,
+          activeWorkspaceId: appStore.activeWorkspaceId,
+          workspaces: appStore.workspaces,
+          updatedAt: appStore.updatedAt,
+          email: currentUser.email || ""
+        }, { merge: true }).then(() => {
+          updateSyncIndicator("online", "🟢 Sincronizado em tempo real (Celular ↔ PC)");
+        }).catch(() => {
+          updateSyncIndicator("", "Salvo no aparelho (aguardando internet)");
+        });
+      }
+    }
+
+    // ==========================================
+    // AUTENTICAÇÃO E SINCRONIZAÇÃO FIRESTORE
+    // ==========================================
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("tabRegister").classList.toggle("active", mode === "register");
+      document.getElementById("btnAuthSubmit").textContent =
+        mode === "login" ? "Entrar na Minha Agenda" : "Criar Conta e Sincronizar";
+      document.getElementById("authErrorBox").style.display = "none";
+    }
+
+    function showAuthError(msg) {
+      const box = document.getElementById("authErrorBox");
+      box.textContent = msg;
+      box.style.display = "block";
+    }
+
+    function translateFirebaseError(code) {
+      const map = {
+        "auth/invalid-email": "E-mail inválido. Verifique se digitou certinho.",
+        "auth/user-not-found": "Conta não encontrada. Clique em 'Criar Conta' acima.",
+        "auth/wrong-password": "Senha incorreta. Tente novamente ou clique em 'Esqueci minha senha'.",
+        "auth/invalid-credential": "E-mail ou senha incorretos.",
+        "auth/email-already-in-use": "Este e-mail já tem cadastro. Clique na aba 'Entrar'.",
+        "auth/weak-password": "A senha precisa ter pelo menos 6 caracteres.",
+        "auth/network-request-failed": "Sem conexão com a internet no momento."
+      };
+      return map[code] || "Não foi possível entrar agora. Tente novamente.";
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      if (!fbAuth) {
+        showAuthError("Serviço de nuvem indisponível offline.");
+        return;
+      }
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      const btn = document.getElementById("btnAuthSubmit");
+      btn.disabled = true;
+      btn.textContent = "Conectando...";
+      document.getElementById("authErrorBox").style.display = "none";
+
+      try {
+        if (authMode === "login") {
+          await fbAuth.signInWithEmailAndPassword(email, pass);
+        } else {
+          await fbAuth.createUserWithEmailAndPassword(email, pass);
+        }
+        localStorage.removeItem("timecheck_offline_guest");
+      } catch (err) {
+        showAuthError(translateFirebaseError(err.code));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = authMode === "login" ? "Entrar na Minha Agenda" : "Criar Conta e Sincronizar";
+      }
+    }
+
+    async function handlePasswordReset() {
+      const email = document.getElementById("authEmail").value.trim();
+      if (!email) {
+        showAuthError("Digite seu e-mail no campo acima primeiro para recuperar a senha.");
+        return;
+      }
+      try {
+        await fbAuth.sendPasswordResetEmail(email);
+        showToast("Link de redefinição enviado para o seu e-mail! 📧");
+      } catch (err) {
+        showAuthError(translateFirebaseError(err.code));
+      }
+    }
+
+    function continueOfflineMode() {
+      localStorage.setItem("timecheck_offline_guest", "1");
+      document.getElementById("authScreen").classList.remove("active");
+      updateAccountUI(null);
+      bootAppViews();
+    }
+
+    function handleAccountAction() {
+      if (currentUser && fbAuth) {
+        if (!confirm("Sair desta conta? Seus dados continuam salvos na nuvem.")) return;
+        if (unsubscribeCloud) {
+          unsubscribeCloud();
+          unsubscribeCloud = null;
+        }
+        fbAuth.signOut();
+      } else {
+        localStorage.removeItem("timecheck_offline_guest");
+        document.getElementById("authScreen").classList.add("active");
+      }
+    }
+
+    function updateAccountUI(user) {
+      const emailEl = document.getElementById("accountEmailLabel");
+      const actionBtn = document.getElementById("btnAccountAction");
+      if (user) {
+        emailEl.textContent = user.email;
+        actionBtn.textContent = "Sair da Conta";
+        updateSyncIndicator("online", "🟢 Sincronizado em tempo real (Celular ↔ PC)");
+      } else {
+        emailEl.textContent = "Modo Offline (só neste aparelho)";
+        actionBtn.textContent = "Entrar / Sincronizar";
+        updateSyncIndicator("", "Entre com e-mail e senha para sincronizar entre aparelhos");
+      }
+    }
+
+    function startCloudListener(user) {
+      if (!fbDb || !user) return;
+      if (unsubscribeCloud) unsubscribeCloud();
+
+      updateSyncIndicator("syncing", "Carregando agendas da nuvem...");
+      const docRef = fbDb.collection("users").doc(user.uid);
+
+      unsubscribeCloud = docRef.onSnapshot((snap) => {
+        if (snap.exists) {
+          const data = snap.data();
+          if (data && Array.isArray(data.workspaces)) {
+            isApplyingCloudUpdate = true;
+            appStore = {
+              darkMode: data.darkMode !== undefined ? Boolean(data.darkMode) : appStore.darkMode,
+              activeWorkspaceId: data.activeWorkspaceId || (data.workspaces[0]?.id || null),
+              workspaces: data.workspaces,
+              updatedAt: data.updatedAt || Date.now()
+            };
+            localStorage.setItem("agenda_pro_v4", JSON.stringify(appStore));
+            isApplyingCloudUpdate = false;
+
+            if (appStore.workspaces.length > 0) {
+              state = getActiveWorkspace();
+              applyTheme(state.settings.theme);
+              document.getElementById("welcomeScreen").classList.remove("active");
+              renderAll();
+              if (document.getElementById("view-clients").classList.contains("active")) renderClients();
+              if (document.getElementById("view-settings").classList.contains("active")) renderSettings();
+            } else {
+              openNewAgendaFlow();
+            }
+            updateSyncIndicator("online", "🟢 Sincronizado em tempo real (Celular ↔ PC)");
+            return;
+          }
+        }
+
+        if (appStore.workspaces.length > 0) {
+          saveState();
+          bootAppViews();
+        } else {
+          updateSyncIndicator("online", "🟢 Conta conectada — crie sua primeira agenda");
+          openNewAgendaFlow();
+        }
+      }, (err) => {
+        console.warn("Erro Firestore:", err);
+        updateSyncIndicator("", "Offline — usando dados salvos no aparelho");
+        bootAppViews();
+      });
+    }
+
+    function bootAppViews() {
+      if (appStore.workspaces.length === 0) {
+        openNewAgendaFlow();
+      } else {
+        state = getActiveWorkspace();
+        applyTheme(state.settings.theme);
+        renderAll();
+      }
     }
 
     function applyTheme(themeName) {
@@ -1634,25 +2038,66 @@
       showToast(`Agenda: ${state.settings.studioName}`);
     }
 
-    function deleteWorkspace(wsId, event) {
+    function renameWorkspace(wsId, event) {
       if (event) event.stopPropagation();
-      if (appStore.workspaces.length <= 1) {
-        showToast("Você precisa manter pelo menos 1 agenda.");
+      const target = appStore.workspaces.find(w => w.id === wsId);
+      if (!target) return;
+
+      const typed = prompt("Novo nome da agenda / negócio:", target.settings.studioName);
+      if (typed === null) return;
+      const cleanName = typed.trim();
+      if (!cleanName) {
+        showToast("Digite um nome válido para a agenda.");
         return;
       }
+
+      target.settings.studioName = cleanName;
+      if (state.id === wsId) {
+        state.settings.studioName = cleanName;
+        const cfgInput = document.getElementById("cfgStudioName");
+        if (cfgInput) cfgInput.value = cleanName;
+      }
+
+      saveState();
+      renderAll();
+      renderWorkspaceLists();
+      showToast(`Nome atualizado para "${cleanName}"!`);
+    }
+
+    function deleteWorkspace(wsId, event) {
+      if (event) event.stopPropagation();
       const target = appStore.workspaces.find(w => w.id === wsId);
-      if (!confirm(`Excluir a agenda "${target?.settings.studioName}" e todos os horários dela?`)) return;
+      if (!target) return;
+
+      const msg = appStore.workspaces.length === 1
+        ? `Excluir a única agenda "${target.settings.studioName}" e todos os horários dela?`
+        : `Excluir a agenda "${target.settings.studioName}" e todos os horários dela?`;
+
+      if (!confirm(msg)) return;
 
       appStore.workspaces = appStore.workspaces.filter(w => w.id !== wsId);
-      if (appStore.activeWorkspaceId === wsId) {
+
+      if (appStore.workspaces.length === 0) {
+        appStore.activeWorkspaceId = null;
+        state = createWorkspaceObject("ws_temp", "lash");
+        saveState();
+        renderWorkspaceLists();
+        showToast("Agenda excluída. Crie ou configure uma nova agenda.");
+        openNewAgendaFlow();
+        return;
+      }
+
+      if (appStore.activeWorkspaceId === wsId || state.id === wsId) {
         state = appStore.workspaces[0];
         appStore.activeWorkspaceId = state.id;
       }
+
       saveState();
       applyTheme(state.settings.theme);
       renderAll();
       renderWorkspaceLists();
-      showToast(`Agenda "${target?.settings.studioName || ""}" excluída`);
+      if (document.getElementById("view-settings").classList.contains("active")) renderSettings();
+      showToast(`Agenda "${target.settings.studioName}" excluída`);
     }
 
     function openWorkspaceModal() {
@@ -1665,8 +2110,6 @@
         document.getElementById("modalWorkspaceList"),
         document.getElementById("settingsWorkspaceList")
       ];
-
-      const canDelete = appStore.workspaces.length > 1;
 
       containers.forEach(container => {
         if (!container) return;
@@ -1684,9 +2127,10 @@
                 <div class="workspace-item-meta">${preset.label} • ${ws.appointments.filter(a => !a.isBlock).length} agendamentos</div>
               </div>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;">
+            <div class="workspace-item-actions">
               ${isActive ? `<span class="workspace-badge-active">Ativa</span>` : `<span style="font-size:0.78rem;color:var(--primary);font-weight:700;">Abrir</span>`}
-              ${canDelete ? `<button type="button" class="btn-delete-ws" onclick="deleteWorkspace('${ws.id}', event)" title="Excluir agenda">Excluir</button>` : ""}
+              <button type="button" class="btn-back-welcome" onclick="renameWorkspace('${ws.id}', event)" title="Editar nome da agenda">Editar</button>
+              <button type="button" class="btn-delete-ws" onclick="deleteWorkspace('${ws.id}', event)" title="Excluir agenda">Excluir</button>
             </div>
           `;
           item.onclick = () => switchWorkspace(ws.id);
@@ -1942,7 +2386,7 @@
       document.getElementById("reschedApptId").value = appt.id;
       document.getElementById("reschedClientLabel").textContent = `${appt.clientName} • ${appt.service}`;
       document.getElementById("reschedDate").value = appt.date;
-      document.getElementById("reschedTime").value = appt.time;
+      setHourSelectValue("reschedTime", appt.time, "09:00");
       document.getElementById("rescheduleModal").classList.add("open");
     }
 
@@ -2035,7 +2479,7 @@
       document.getElementById("apptClientName").value = "";
       document.getElementById("apptClientPhone").value = "";
       document.getElementById("apptDate").value = selectedDate;
-      document.getElementById("apptTime").value = prefillTime;
+      setHourSelectValue("apptTime", prefillTime, "09:00");
       document.getElementById("apptStatus").value = "confirmado";
       document.getElementById("apptObs").value = "";
 
@@ -2053,7 +2497,7 @@
       document.getElementById("apptClientName").value = appt.clientName;
       document.getElementById("apptClientPhone").value = appt.phone || "";
       document.getElementById("apptDate").value = appt.date;
-      document.getElementById("apptTime").value = appt.time;
+      setHourSelectValue("apptTime", appt.time, "09:00");
       document.getElementById("apptDuration").value = appt.duration;
       document.getElementById("apptStatus").value = appt.status || "confirmado";
       document.getElementById("apptObs").value = appt.obs || "";
@@ -2192,6 +2636,7 @@
     }
 
     function openBlockModal() {
+      setHourSelectValue("blockStart", "12:00", "12:00");
       document.getElementById("blockModal").classList.add("open");
     }
 
@@ -2380,6 +2825,7 @@
     }
 
     function renderSettings() {
+      updateAccountUI(currentUser);
       renderWorkspaceLists();
       document.getElementById("cfgDarkMode").value = appStore.darkMode ? "dark" : "light";
       document.getElementById("cfgStudioName").value = state.settings.studioName;
@@ -2457,7 +2903,8 @@
             appStore = {
               darkMode: data.darkMode !== undefined ? Boolean(data.darkMode) : appStore.darkMode,
               activeWorkspaceId: data.activeWorkspaceId,
-              workspaces: data.workspaces
+              workspaces: data.workspaces,
+              updatedAt: Date.now()
             };
             state = getActiveWorkspace();
             saveState();
@@ -2502,11 +2949,32 @@
       renderTimeline();
     }
 
-    if (appStore.workspaces.length === 0) {
-      openNewAgendaFlow();
+    // ==========================================
+    // INICIALIZAÇÃO DO APP COM FIREBASE AUTH
+    // ==========================================
+    if (fbAuth) {
+      fbAuth.onAuthStateChanged((user) => {
+        currentUser = user;
+        updateAccountUI(user);
+
+        if (user) {
+          document.getElementById("authScreen").classList.remove("active");
+          startCloudListener(user);
+        } else {
+          if (unsubscribeCloud) {
+            unsubscribeCloud();
+            unsubscribeCloud = null;
+          }
+          const isGuest = localStorage.getItem("timecheck_offline_guest") === "1";
+          if (!isGuest) {
+            document.getElementById("authScreen").classList.add("active");
+          } else {
+            bootAppViews();
+          }
+        }
+      });
     } else {
-      applyTheme(state.settings.theme);
-      renderAll();
+      bootAppViews();
     }
 
     if ("serviceWorker" in navigator) {

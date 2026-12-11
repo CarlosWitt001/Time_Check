@@ -1,16 +1,17 @@
 {
-  "name": "Agenda Lash Studio",
-  "short_name": "Agenda Lash",
+  "name": "TimeCheck",
+  "short_name": "TimeCheck",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#faf7f5",
-  "theme_color": "#b76e79",
+  "background_color": "#0c0a0b",
+  "theme_color": "#0c0a0b",
   "orientation": "portrait",
   "icons": [
     {
       "src": "icon.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
