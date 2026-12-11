@@ -28,12 +28,37 @@ jobs:
           [ -f index.html ] && cp index.html www/index.html || cp Index.html www/index.html
           [ -f manifest.json ] && cp manifest.json www/ || true
           [ -f sw.js ] && cp sw.js www/ || true
+          [ -f icon.png ] && cp icon.png www/ || true
           npm install
 
       - name: Montar estrutura Android com Capacitor
         run: |
           npx cap add android
           npx cap sync android
+
+      - name: Definir nome TimeCheck e aplicar ícone no Android
+        run: |
+          sed -i 's|<string name="app_name">.*</string>|<string name="app_name">TimeCheck</string>|g' android/app/src/main/res/values/strings.xml
+          sed -i 's|<string name="title_activity_main">.*</string>|<string name="title_activity_main">TimeCheck</string>|g' android/app/src/main/res/values/strings.xml
+          if [ -f icon.png ]; then
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+            for pair in "mipmap-mdpi:48" "mipmap-hdpi:72" "mipmap-xhdpi:96" "mipmap-xxhdpi:144" "mipmap-xxxhdpi:192"; do
+              folder="${pair%%:*}"
+              sz="${pair##*:}"
+              target="android/app/src/main/res/$folder"
+              if [ -d "$target" ]; then
+                if command -v ffmpeg >/dev/null 2>&1; then
+                  ffmpeg -y -i icon.png -vf "scale=${sz}:${sz}:flags=lanczos" "$target/ic_launcher.png" >/dev/null 2>&1
+                  cp "$target/ic_launcher.png" "$target/ic_launcher_round.png"
+                  cp "$target/ic_launcher.png" "$target/ic_launcher_foreground.png"
+                else
+                  cp icon.png "$target/ic_launcher.png"
+                  cp icon.png "$target/ic_launcher_round.png"
+                  cp icon.png "$target/ic_launcher_foreground.png"
+                fi
+              fi
+            done
+          fi
 
       - name: Gerar APK Debug
         run: |
