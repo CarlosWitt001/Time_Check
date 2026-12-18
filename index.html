@@ -3347,5 +3347,92 @@ body:not(.dark-mode)[data-theme="orange"] .nav-btn.active {
   setTimeout(hideOfflineButton, 300);
 })();
 </script>
+<script>
+/* TIMECHECK_VERSION_ROW */
+(function() {
+  const CURRENT_VERSION = "V1.2.0";
+  const VERSION_URL = "https://raw.githubusercontent.com/CarlosWitt/Time_Check/main/version.json";
+  const APK_RELEASE_URL = "";
+
+  function compareVersions(a, b) {
+    const clean = v => String(v || "").replace(/^v/i, "").split(".").map(n => parseInt(n, 10) || 0);
+    const pa = clean(a), pb = clean(b);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      if ((pb[i] || 0) > (pa[i] || 0)) return 1;
+      if ((pb[i] || 0) < (pa[i] || 0)) return -1;
+    }
+    return 0;
+  }
+
+  function mountVersionRow() {
+    if (document.getElementById("tcVersionRow")) return;
+    const anchor = document.getElementById("tcLicenseBadge") || document.getElementById("accountSyncStatus");
+    if (!anchor || !anchor.parentNode) return;
+
+    const row = document.createElement("div");
+    row.id = "tcVersionRow";
+    row.style.cssText = [
+      "margin-top:10px;padding:11px 12px;border-radius:10px;",
+      "background:#141414;border:1px solid rgba(255,255,255,0.12);",
+      "display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;"
+    ].join("");
+
+    const left = document.createElement("div");
+    left.style.cssText = "font-size:0.86rem;color:#FFFFFF;font-weight:600;";
+    left.innerHTML = 'Versão <span style="color:#A8A8A8;font-weight:500;margin-left:6px;">' + CURRENT_VERSION + '</span>';
+
+    const right = document.createElement("div");
+    right.id = "tcVersionAction";
+    right.style.cssText = "font-size:0.82rem;color:#F27405;font-weight:600;white-space:nowrap;";
+    right.textContent = "Verificar atualização >";
+
+    row.appendChild(left);
+    row.appendChild(right);
+
+    row.addEventListener("click", async function() {
+      right.style.color = "#F27405";
+      right.textContent = "Verificando...";
+      try {
+        const res = await fetch(VERSION_URL + "?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const remoteVer = data.version ? (String(data.version).startsWith("V") ? data.version : "V" + data.version) : "";
+        if (data.version && compareVersions(CURRENT_VERSION, data.version) > 0) {
+          right.style.color = "#2ECC71";
+          right.textContent = "Atualizar para " + remoteVer + " >";
+          const downloadUrl = data.apkUrl || APK_RELEASE_URL;
+          if (downloadUrl) {
+            window.open(downloadUrl, "_blank");
+            return;
+          }
+          if ("serviceWorker" in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            for (const r of regs) {
+              await r.update();
+              if (r.waiting) r.waiting.postMessage({ type: "SKIP_WAITING" });
+            }
+          }
+          const u = new URL(window.location.href);
+          u.searchParams.set("v", Date.now());
+          window.location.replace(u.toString());
+        } else {
+          right.style.color = "#A8A8A8";
+          right.textContent = "Atualizado >";
+        }
+      } catch (e) {
+        right.style.color = "#F27405";
+        right.textContent = "Verificar atualização >";
+      }
+    });
+
+    anchor.parentNode.insertBefore(row, anchor.nextSibling);
+  }
+
+  const obs = new MutationObserver(mountVersionRow);
+  obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
+  window.addEventListener("DOMContentLoaded", mountVersionRow);
+  setTimeout(mountVersionRow, 500);
+})();
+</script>
 </body>
 </html>
