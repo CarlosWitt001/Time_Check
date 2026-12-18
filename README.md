@@ -19,4 +19,4 @@ O TimeCheck é um aplicativo de agenda para profissionais que atendem com horár
 
 ## Quem fez
 Criado por Carlos Witt, de Porto Alegre — mas pode ser usado de qualquer lugar do Brasil.
-Trabalha com agenda e quer testar? Chama no Instagram **@karlos_witt_**.
+Trabalha com agenda e quer testar? Chama no Instagram **@karlos_witt**.
