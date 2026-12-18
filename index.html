@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -1128,7 +1128,106 @@
     }
 
     .toast.show { opacity: 1; }
-  </style>
+  /* TIMECHECK_THEME_CLEAN */
+:root {
+  --tc-bg: #0D0D0D;
+  --tc-surface: #1A1A1A;
+  --tc-surface-2: #242424;
+  --tc-border: #333333;
+  --tc-text: #F2F2F2;
+  --tc-text-muted: #A8A8A8;
+  --tc-brand: #D95032;
+  --tc-brand-vivid: #F27405;
+  --tc-on-brand: #0D0D0D;
+  --tc-confirmed: #2ECC71;
+}
+
+body.dark-mode {
+  --bg: #0D0D0D;
+  --surface: #1A1A1A;
+  --surface-2: #242424;
+  --surface-soft: #242424;
+  --border: #333333;
+  --text: #F2F2F2;
+  --text-muted: #A8A8A8;
+}
+
+body:not(.dark-mode) {
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-2: #F7F7F7;
+  --surface-soft: #F7F7F7;
+  --border: #E2E2E2;
+  --text: #111111;
+  --text-muted: #555555;
+}
+
+body.dark-mode[data-theme="orange"] {
+  --primary: #D95032;
+  --primary-dark: #F27405;
+  --primary-light: #242424;
+}
+
+body:not(.dark-mode)[data-theme="orange"] {
+  --primary: #D95032;
+  --primary-dark: #F27405;
+  --primary-light: #FFF2EC;
+}
+
+body.dark-mode[data-theme="orange"] .btn-primary {
+  background: #D95032;
+  color: #0D0D0D;
+  font-weight: 700;
+}
+
+body.dark-mode[data-theme="orange"] .btn-story {
+  background: #F27405;
+  color: #0D0D0D;
+  font-weight: 700;
+}
+
+body:not(.dark-mode)[data-theme="orange"] .btn-primary,
+body:not(.dark-mode)[data-theme="orange"] .date-picker-btn {
+  background: #D95032;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+body:not(.dark-mode)[data-theme="orange"] .btn-story {
+  background: #F27405;
+  color: #111111;
+  font-weight: 700;
+}
+
+body.dark-mode[data-theme="orange"] .slot-free-label {
+  color: #F27405;
+  font-weight: 700;
+}
+
+body:not(.dark-mode)[data-theme="orange"] .slot-free-label,
+body:not(.dark-mode)[data-theme="orange"] .nav-btn.active {
+  color: #D95032;
+  font-weight: 700;
+}
+/* TC_ONBOARDING_ORANGE */
+#welcomeScreen .welcome-badge {
+  background: rgba(217, 80, 50, 0.16);
+  color: #F27405;
+  border: 1px solid rgba(217, 80, 50, 0.45);
+}
+#welcomeScreen .niche-card.selected {
+  border-color: #F27405;
+  background: rgba(217, 80, 50, 0.14);
+}
+#welcomeScreen .niche-card.selected .n-title {
+  color: #F27405;
+}
+#welcomeScreen .btn-primary {
+  background: #D95032;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+</style>
 </head>
 <body data-theme="rose" class="dark-mode">
 
@@ -1316,8 +1415,9 @@
         </div>
         <div class="form-group">
           <label>Paleta de Destaque</label>
-          <select id="cfgTheme">
-            <option value="rose">Rosê / Estética & Lash</option>
+          <select id="cfgTheme" onchange="state.settings.theme = this.value; applyTheme(this.value); saveState();">
+            
+            <option value="orange">Laranja TimeCheck (Padrao)</option><option value="rose">Rosê / Estética & Lash</option>
             <option value="nails">Lavanda / Nail Design</option>
             <option value="barber">Grafite / Barbearia</option>
             <option value="neutral">Verde Petróleo / Geral</option>
@@ -1967,7 +2067,6 @@
       onboardingNiche = niche;
       document.querySelectorAll(".niche-card").forEach(c => c.classList.remove("selected"));
       el.classList.add("selected");
-      applyTheme(NICHE_PRESETS[niche].theme);
     }
 
     function openNewAgendaFlow() {
