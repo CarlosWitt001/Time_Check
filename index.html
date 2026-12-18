@@ -1228,6 +1228,55 @@ body:not(.dark-mode)[data-theme="orange"] .nav-btn.active {
   font-weight: 700;
 }
 </style>
+<style id="tcAuthBrandStyle">
+  /* TIMECHECK_AUTH_BRAND_LOCK */
+  #authScreen {
+    background: #0D0D0D !important;
+    color: #FFFFFF !important;
+  }
+  #authScreen h1, #authScreen h2, #authScreen h3, #authScreen p, #authScreen label, #authScreen span {
+    color: #FFFFFF !important;
+  }
+  #authScreen input, #authScreen select, #authScreen textarea {
+    background: #161616 !important;
+    color: #FFFFFF !important;
+    border-color: rgba(242, 116, 5, 0.45) !important;
+  }
+  #authScreen input::placeholder {
+    color: rgba(255, 255, 255, 0.55) !important;
+  }
+  #authScreen button, #authScreen .btn-primary, #authScreen .btn, #authScreen [class*="btn"] {
+    background: #D95032 !important;
+    color: #FFFFFF !important;
+    border-color: #F27405 !important;
+  }
+  #authScreen button:hover, #authScreen .btn-primary:hover {
+    background: #F27405 !important;
+    color: #FFFFFF !important;
+  }
+  #authScreen a {
+    color: #F27405 !important;
+  }
+</style>
+<style id="tcAuthBrandRefine">
+  #authScreen button[onclick*="reset"],
+  #authScreen button[onclick*="Reset"],
+  #authScreen .btn-link,
+  #authScreen .auth-link {
+    background: transparent !important;
+    border: none !important;
+    color: #F27405 !important;
+    text-decoration: underline !important;
+    box-shadow: none !important;
+    padding: 4px 0 !important;
+  }
+  #authScreen .auth-tabs button:not(.active),
+  #authScreen .tab-btn:not(.active) {
+    background: #161616 !important;
+    border: 1px solid rgba(242, 116, 5, 0.35) !important;
+    color: #FFFFFF !important;
+  }
+</style>
 </head>
 <body data-theme="rose" class="dark-mode">
 
@@ -3278,6 +3327,24 @@ body:not(.dark-mode)[data-theme="orange"] .nav-btn.active {
     hookAppFunctions();
     renderLicenseBadge();
   });
+})();
+</script>
+<script>
+/* TIMECHECK_NO_OFFLINE_BYPASS */
+(function() {
+  function hideOfflineButton() {
+    localStorage.removeItem("timecheck_offline_guest");
+    const btns = document.querySelectorAll("#authScreen button, #authScreen a");
+    btns.forEach(function(el) {
+      const txt = (el.textContent || "").trim().toLowerCase();
+      if (txt.includes("usar só neste aparelho") || txt.includes("usar so neste aparelho")) {
+        el.style.display = "none";
+      }
+    });
+  }
+  hideOfflineButton();
+  window.addEventListener("DOMContentLoaded", hideOfflineButton);
+  setTimeout(hideOfflineButton, 300);
 })();
 </script>
 </body>
