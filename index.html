@@ -3080,5 +3080,205 @@ body:not(.dark-mode)[data-theme="orange"] .nav-btn.active {
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
   </script>
+<script>
+/* TIMECHECK_LICENSE_GUARD */
+(function() {
+  const ADMIN_EMAILS = ["karloswitt@hotmail.com", "kawitt001@gmail.com"];
+  const TRIAL_DAYS = 30;
+  let tcLicenseState = { status: "active", plan: "offline", trialUntil: null, daysLeft: null, reason: "" };
+  let tcLastUser = null;
+
+  window.isLicenseExpired = function() {
+    return tcLicenseState.status === "expired";
+  };
+
+  function renderLicenseBadge() {
+    const statusEl = document.getElementById("accountSyncStatus");
+    const emailEl = document.getElementById("accountEmailLabel");
+    if (!statusEl || !emailEl) return;
+
+    let badge = document.getElementById("tcLicenseBadge");
+    if (!badge) {
+      badge = document.createElement("div");
+      badge.id = "tcLicenseBadge";
+      badge.style.cssText = "margin-top:8px;padding:8px 10px;border-radius:10px;font-size:0.78rem;font-weight:700;border:1px solid #333;";
+      statusEl.parentNode.appendChild(badge);
+    }
+
+    if (tcLicenseState.plan === "founder") {
+      badge.style.background = "rgba(46, 204, 113, 0.14)";
+      badge.style.borderColor = "rgba(46, 204, 113, 0.45)";
+      badge.style.color = "#2ECC71";
+      badge.textContent = "Plano: Acesso Livre / Fundador";
+    } else if (tcLicenseState.plan === "active") {
+      badge.style.background = "rgba(46, 204, 113, 0.14)";
+      badge.style.borderColor = "rgba(46, 204, 113, 0.45)";
+      badge.style.color = "#2ECC71";
+      badge.textContent = "Plano: Assinatura Ativa";
+    } else if (tcLicenseState.plan === "trial") {
+      const dias = tcLicenseState.daysLeft !== null ? tcLicenseState.daysLeft : TRIAL_DAYS;
+      badge.style.background = "rgba(242, 116, 5, 0.14)";
+      badge.style.borderColor = "rgba(242, 116, 5, 0.45)";
+      badge.style.color = "#F27405";
+      badge.textContent = "Plano: Teste grátis (Trial) — " + dias + (dias === 1 ? " dia restante" : " dias restantes");
+    } else if (tcLicenseState.status === "expired") {
+      badge.style.background = "rgba(231, 76, 60, 0.16)";
+      badge.style.borderColor = "rgba(231, 76, 60, 0.45)";
+      badge.style.color = "#FF6B6B";
+      badge.textContent = "Plano: Teste expirado (somente leitura e backup)";
+    } else {
+      badge.style.background = "rgba(168, 168, 168, 0.12)";
+      badge.style.borderColor = "rgba(168, 168, 168, 0.35)";
+      badge.style.color = "#A8A8A8";
+      badge.textContent = "Modo Offline (sem conta vinculada)";
+    }
+  }
+
+  function evaluateLicenseDoc(user, data) {
+    if (!user) {
+      tcLicenseState = { status: "active", plan: "offline", trialUntil: null, daysLeft: null, reason: "" };
+      renderLicenseBadge();
+      return tcLicenseState;
+    }
+    const email = (user.email || "").toLowerCase();
+    if (ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email)) {
+      tcLicenseState = { status: "active", plan: "founder", trialUntil: null, daysLeft: null, reason: "" };
+      renderLicenseBadge();
+      return tcLicenseState;
+    }
+    const d = data || {};
+    const plan = d.plan || "trial";
+    if (plan === "founder" || plan === "active") {
+      tcLicenseState = { status: "active", plan: plan, trialUntil: d.trialUntil || null, daysLeft: null, reason: "" };
+      renderLicenseBadge();
+      return tcLicenseState;
+    }
+    let untilMs = 0;
+    if (d.trialUntil && typeof d.trialUntil.toMillis === "function") {
+      untilMs = d.trialUntil.toMillis();
+    } else if (typeof d.trialUntil === "number") {
+      untilMs = d.trialUntil;
+    } else if (d.trialUntil) {
+      untilMs = new Date(d.trialUntil).getTime() || 0;
+    }
+    if (!untilMs) {
+      tcLicenseState = { status: "active", plan: "trial", trialUntil: null, daysLeft: TRIAL_DAYS, reason: "" };
+      renderLicenseBadge();
+      return tcLicenseState;
+    }
+    if (Date.now() > untilMs) {
+      tcLicenseState = {
+        status: "expired",
+        plan: "expired",
+        trialUntil: untilMs,
+        daysLeft: 0,
+        reason: "O seu período de teste de 30 dias terminou. Os seus dados continuam salvos e você pode exportar o backup a qualquer momento."
+      };
+      renderLicenseBadge();
+      return tcLicenseState;
+    }
+    const daysLeft = Math.max(1, Math.ceil((untilMs - Date.now()) / (24 * 60 * 60 * 1000)));
+    tcLicenseState = { status: "active", plan: "trial", trialUntil: untilMs, daysLeft: daysLeft, reason: "" };
+    renderLicenseBadge();
+    return tcLicenseState;
+  }
+
+  function showExpiredNotice() {
+    const msg = tcLicenseState.reason || "Período encerrado para novas alterações. Você ainda pode ver a sua agenda e exportar o seu backup.";
+    if (typeof showToast === "function") {
+      showToast(msg);
+    } else {
+      alert(msg);
+    }
+  }
+
+  async function syncLicenseForUser(user) {
+    tcLastUser = user || null;
+    if (!user) {
+      evaluateLicenseDoc(null, null);
+      return;
+    }
+    const isAdmin = ADMIN_EMAILS.map(e => e.toLowerCase()).includes((user.email || "").toLowerCase());
+    // Mostra estado inicial imediato para não ficar preso em "Modo Offline"
+    evaluateLicenseDoc(user, isAdmin ? { plan: "founder" } : { plan: "trial", trialUntil: Date.now() + TRIAL_DAYS * 86400000 });
+
+    if (typeof firebase === "undefined" || !firebase.firestore) return;
+    const db = firebase.firestore();
+    const docRef = db.collection("users").doc(user.uid);
+    try {
+      const snap = await docRef.get();
+      if (!snap.exists || (!isAdmin && !snap.data().plan)) {
+        const trialUntil = new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000);
+        const initPayload = isAdmin
+          ? { email: user.email || "", plan: "founder", updatedAt: Date.now() }
+          : { email: user.email || "", plan: "trial", trialUntil: trialUntil, updatedAt: Date.now() };
+        await docRef.set(initPayload, { merge: true });
+        evaluateLicenseDoc(user, initPayload);
+      } else {
+        evaluateLicenseDoc(user, snap.data());
+      }
+    } catch (e) {
+      console.warn("Erro ao verificar licença:", e);
+      renderLicenseBadge();
+    }
+  }
+
+  function hookAppFunctions() {
+    if (typeof window.updateAccountUI === "function" && !window.updateAccountUI._tcHooked) {
+      const origUpdate = window.updateAccountUI;
+      window.updateAccountUI = function(user) {
+        const res = origUpdate.apply(this, arguments);
+        if (user) {
+          syncLicenseForUser(user);
+        } else {
+          renderLicenseBadge();
+        }
+        return res;
+      };
+      window.updateAccountUI._tcHooked = true;
+    }
+
+    if (typeof window.saveState === "function" && !window.saveState._tcHooked) {
+      const origSaveState = window.saveState;
+      window.saveState = function() {
+        if (window.isLicenseExpired()) {
+          showExpiredNotice();
+          return;
+        }
+        return origSaveState.apply(this, arguments);
+      };
+      window.saveState._tcHooked = true;
+    }
+
+    ["openBookingModal", "openBlockModal", "openClientModal", "finishOnboarding"].forEach(function(fnName) {
+      if (typeof window[fnName] === "function" && !window[fnName]._tcHooked) {
+        const origFn = window[fnName];
+        window[fnName] = function() {
+          if (window.isLicenseExpired()) {
+            showExpiredNotice();
+            return;
+          }
+          return origFn.apply(this, arguments);
+        };
+        window[fnName]._tcHooked = true;
+      }
+    });
+  }
+
+  hookAppFunctions();
+
+  if (typeof firebase !== "undefined" && firebase.auth) {
+    firebase.auth().onAuthStateChanged(function(user) {
+      hookAppFunctions();
+      syncLicenseForUser(user);
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    hookAppFunctions();
+    renderLicenseBadge();
+  });
+})();
+</script>
 </body>
 </html>
