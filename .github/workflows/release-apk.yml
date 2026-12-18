@@ -1,0 +1,36 @@
+name: Release TimeCheck APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versao (ex: 1.2.0)"
+        required: true
+        default: "1.2.0"
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Preparar APK final com nome padrao
+        run: |
+          VER="${{ inputs.version }}"
+          # Troque o caminho abaixo se o seu APK vier de outro passo/pasta
+          if [ -f "app-release.apk" ]; then
+            cp "app-release.apk" "TimeCheck-v${VER}.apk"
+          else
+            echo "Coloque o passo de build do APK antes ou anexe o APK em TimeCheck-v${VER}.apk"
+            exit 1
+          fi
+
+      - name: Publicar Release com nome do APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ inputs.version }}
+          name: TimeCheck v${{ inputs.version }}
+          files: TimeCheck-v${{ inputs.version }}.apk
