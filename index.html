@@ -3434,5 +3434,285 @@ body:not(.dark-mode)[data-theme="orange"] .nav-btn.active {
   setTimeout(mountVersionRow, 500);
 })();
 </script>
+<script>
+/* TIMECHECK_MULTI_PROCEDURES */
+(function() {
+  let selectedProcs = [];
+
+  function fmtDur(mins) {
+    const m = Math.max(0, Number(mins) || 0);
+    const h = Math.floor(m / 60);
+    const r = m % 60;
+    if (h && r) return h + "h" + String(r).padStart(2, "0");
+    if (h) return h + "h";
+    return r + "min";
+  }
+
+  function fmtHora(str) {
+    return (str || "").replace(":", "h");
+  }
+
+  function normalizeApptProcs(appt) {
+    if (!appt) return [];
+    if (Array.isArray(appt.procedimentos) && appt.procedimentos.length > 0) {
+      return appt.procedimentos.map(p => ({
+        id: p.id || "",
+        nome: p.nome || p.name || appt.service || "Atendimento",
+        duracaoMin: Number(p.duracaoMin ?? p.duration ?? appt.duration) || 60
+      }));
+    }
+    return [{
+      id: "",
+      nome: appt.service || "Atendimento",
+      duracaoMin: Number(appt.duration) || 60
+    }];
+  }
+
+  function getTotalDur(procs) {
+    return (procs || []).reduce((acc, p) => acc + (Number(p.duracaoMin) || 0), 0);
+  }
+
+  function getConflict(date, startStr, totalMin, ignoreId) {
+    const newStart = timeToMins(startStr);
+    const newEnd = newStart + totalMin;
+    return state.appointments.find(a => {
+      if (a.id === ignoreId || a.date !== date) return false;
+      const aStart = timeToMins(a.time);
+      const aEnd = aStart + (Number(a.duration) || getTotalDur(normalizeApptProcs(a)));
+      return newStart < aEnd && newEnd > aStart;
+    });
+  }
+
+  function ensureSummaryBar() {
+    let bar = document.getElementById("tcMultiSummary");
+    if (bar) return bar;
+    const modal = document.getElementById("bookingModal");
+    const firstBtn = modal ? modal.querySelector(".btn-primary") : null;
+    if (!modal || !firstBtn) return null;
+
+    bar = document.createElement("div");
+    bar.id = "tcMultiSummary";
+    bar.style.cssText = [
+      "margin:10px 0 12px;padding:10px 12px;border-radius:12px;",
+      "background:var(--surface-soft);border:1px solid var(--border);",
+      "font-size:0.84rem;font-weight:700;color:var(--text);text-align:center;"
+    ].join("");
+    firstBtn.parentNode.insertBefore(bar, firstBtn);
+    return bar;
+  }
+
+  function ensureConflictBox() {
+    let box = document.getElementById("tcMultiConflict");
+    if (box) return box;
+    const bar = ensureSummaryBar();
+    if (!bar) return null;
+    box = document.createElement("div");
+    box.id = "tcMultiConflict";
+    box.style.cssText = [
+      "display:none;margin:0 0 10px;padding:10px 12px;border-radius:12px;",
+      "background:var(--danger-bg);color:var(--danger);font-size:0.8rem;font-weight:700;"
+    ].join("");
+    bar.parentNode.insertBefore(box, bar);
+    return box;
+  }
+
+  function updateSummaryAndState() {
+    const totalMin = getTotalDur(selectedProcs);
+    const durInput = document.getElementById("apptDuration");
+    const timeVal = document.getElementById("apptTime").value || "09:00";
+    const dateVal = document.getElementById("apptDate").value || selectedDate;
+    const editId = document.getElementById("editApptId").value || "";
+
+    if (durInput) durInput.value = totalMin || 0;
+
+    const modal = document.getElementById("bookingModal");
+    const btns = modal ? modal.querySelectorAll(".btn-primary, .btn-whats") : [];
+    const bar = ensureSummaryBar();
+    const conflictBox = ensureConflictBox();
+
+    if (selectedProcs.length === 0) {
+      if (bar) bar.textContent = "Selecione ao menos 1 procedimento";
+      if (conflictBox) conflictBox.style.display = "none";
+      btns.forEach(b => b.disabled = true);
+      return;
+    }
+
+    const endStr = minsToTime(timeToMins(timeVal) + totalMin);
+    const labelCount = selectedProcs.length === 1 ? "1 procedimento" : selectedProcs.length + " procedimentos";
+    if (bar) {
+      bar.textContent = `${labelCount} · Total ${fmtDur(totalMin)} · ${fmtHora(timeVal)}–${fmtHora(endStr)}`;
+    }
+
+    const conflict = getConflict(dateVal, timeVal, totalMin, editId);
+    if (conflict) {
+      const cEnd = minsToTime(timeToMins(conflict.time) + (Number(conflict.duration) || 60));
+      if (conflictBox) {
+        conflictBox.style.display = "block";
+        conflictBox.textContent = `Esse horário encosta no atendimento de ${conflict.clientName}, que vai até às ${fmtHora(cEnd)}.`;
+      }
+      btns.forEach(b => b.disabled = true);
+    } else {
+      if (conflictBox) conflictBox.style.display = "none";
+      btns.forEach(b => b.disabled = false);
+    }
+  }
+
+  function renderMultiChips() {
+    const box = document.getElementById("modalServiceChips");
+    if (!box) return;
+    box.innerHTML = "";
+    box.style.display = "flex";
+    box.style.flexDirection = "row";
+    box.style.flexWrap = "wrap";
+    box.style.gap = "8px";
+
+    state.services.forEach(srv => {
+      const isChecked = selectedProcs.some(p => (p.id && p.id === srv.id) || p.nome === srv.name);
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "srv-chip" + (isChecked ? " selected" : "");
+      chip.style.display = "inline-flex";
+      chip.style.alignItems = "center";
+      chip.style.gap = "6px";
+      chip.textContent = (isChecked ? "✓ " : "") + `${srv.name} (${srv.duration}m)`;
+
+      chip.onclick = () => {
+        if (isChecked) {
+          selectedProcs = selectedProcs.filter(p => !((p.id && p.id === srv.id) || p.nome === srv.name));
+        } else {
+          selectedProcs.push({ id: srv.id || "", nome: srv.name, duracaoMin: Number(srv.duration) || 60 });
+        }
+        renderMultiChips();
+        updateSummaryAndState();
+      };
+
+      box.appendChild(chip);
+    });
+  }
+
+  const origOpen = window.openBookingModal;
+  window.openBookingModal = function(prefillTime = "09:00") {
+    origOpen(prefillTime);
+    const first = state.services[0];
+    selectedProcs = first ? [{ id: first.id || "", nome: first.name, duracaoMin: Number(first.duration) || 60 }] : [];
+    renderMultiChips();
+    updateSummaryAndState();
+  };
+
+  const origEdit = window.editAppointment;
+  window.editAppointment = function(id) {
+    const appt = state.appointments.find(a => a.id === id);
+    origEdit(id);
+    if (!appt) return;
+    selectedProcs = normalizeApptProcs(appt);
+    renderMultiChips();
+    updateSummaryAndState();
+  };
+
+  ["apptDate", "apptTime"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("change", updateSummaryAndState);
+  });
+
+  window.saveAppointment = function(shouldSendWhats = false) {
+    const id = document.getElementById("editApptId").value;
+    const clientName = document.getElementById("apptClientName").value.trim();
+    const phone = document.getElementById("apptClientPhone").value.trim();
+    const date = document.getElementById("apptDate").value;
+    const time = document.getElementById("apptTime").value;
+    const status = document.getElementById("apptStatus").value;
+    const obs = document.getElementById("apptObs").value.trim();
+
+    if (!clientName || !date || !time) {
+      showToast("Preencha nome, data e horário!");
+      return;
+    }
+    if (selectedProcs.length === 0) {
+      showToast("Selecione pelo menos 1 procedimento!");
+      return;
+    }
+
+    const duracaoTotalMin = getTotalDur(selectedProcs);
+    const conflict = getConflict(date, time, duracaoTotalMin, id);
+    if (conflict) {
+      const cEnd = minsToTime(timeToMins(conflict.time) + (Number(conflict.duration) || 60));
+      showToast(`Conflito: encosta no atendimento de ${conflict.clientName} (até ${fmtHora(cEnd)}).`);
+      return;
+    }
+
+    const procedimentosCopy = selectedProcs.map(p => ({
+      id: p.id || "",
+      nome: p.nome,
+      duracaoMin: Number(p.duracaoMin) || 60
+    }));
+    const serviceLabel = procedimentosCopy.map(p => p.nome).join(" + ");
+    const fimStr = minsToTime(timeToMins(time) + duracaoTotalMin);
+
+    let apptObj;
+    if (id) {
+      const idx = state.appointments.findIndex(a => a.id === id);
+      if (idx > -1) {
+        state.appointments[idx] = {
+          ...state.appointments[idx],
+          clientName, phone, date, time,
+          inicio: time,
+          fim: fimStr,
+          duration: duracaoTotalMin,
+          duracaoTotalMin,
+          procedimentos: procedimentosCopy,
+          service: serviceLabel,
+          status, obs
+        };
+        apptObj = state.appointments[idx];
+      }
+    } else {
+      apptObj = {
+        id: "ap_" + Date.now(),
+        clientName, phone, date, time,
+        inicio: time,
+        fim: fimStr,
+        duration: duracaoTotalMin,
+        duracaoTotalMin,
+        procedimentos: procedimentosCopy,
+        service: serviceLabel,
+        status, obs, isBlock: false
+      };
+      state.appointments.push(apptObj);
+    }
+
+    const existingIdx = state.clients.findIndex(c => c.name.toLowerCase() === clientName.toLowerCase());
+    if (existingIdx > -1) {
+      if (phone) state.clients[existingIdx].phone = phone;
+    } else {
+      state.clients.push({ id: "cl_" + Date.now(), name: clientName, phone, tech1: "", tech2: "", notes: "" });
+    }
+
+    selectedDate = date;
+    saveState();
+    closeModal("bookingModal");
+    renderAll();
+    showToast("Agendamento salvo! ✨");
+
+    if (shouldSendWhats && apptObj) {
+      openWhatsAppConfirmation(apptObj);
+    }
+  };
+
+  window.buildConfirmationMessage = function(appt) {
+    const [y, m, d] = appt.date.split("-");
+    const firstName = appt.clientName.trim().split(" ")[0];
+    const procs = normalizeApptProcs(appt);
+    const totalMin = Number(appt.duracaoTotalMin || appt.duration) || getTotalDur(procs);
+    const endStr = minsToTime(timeToMins(appt.time) + totalMin);
+    const procLabel = procs.map(p => p.nome).join(" + ");
+
+    return (
+      `Oi, ${firstName}! Seu horário está confirmado para ${d}/${m}/${y} às ${fmtHora(appt.time)}.\n` +
+      `Procedimentos: ${procLabel}\n` +
+      `Tempo estimado: ${fmtDur(totalMin)} (até às ${fmtHora(endStr)})`
+    );
+  };
+})();
+</script>
 </body>
 </html>
