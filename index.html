@@ -3350,9 +3350,9 @@ body:not(.dark-mode)[data-theme="orange"] .nav-btn.active {
 <script>
 /* TIMECHECK_VERSION_ROW */
 (function() {
-  const CURRENT_VERSION = "V1.2.0";
+  const CURRENT_VERSION = "V1.3.1";
   const VERSION_URL = "https://raw.githubusercontent.com/CarlosWitt001/Time_Check/main/version.json";
-  const APK_RELEASE_URL = "https://github.com/CarlosWitt001/Time_Check/releases/download/v1.2.0/TimeCheck-v1.2.0.apk";
+  const APK_RELEASE_URL = "https://github.com/CarlosWitt001/Time_Check/releases/download/v1.3.1/TimeCheck-v1.3.1.apk";
 
   function compareVersions(a, b) {
     const clean = v => String(v || "").replace(/^v/i, "").split(".").map(n => parseInt(n, 10) || 0);
@@ -3438,6 +3438,7 @@ body:not(.dark-mode)[data-theme="orange"] .nav-btn.active {
 /* TIMECHECK_MULTI_PROCEDURES */
 (function() {
   let selectedProcs = [];
+  let manualDuration = null;
 
   function fmtDur(mins) {
     const m = Math.max(0, Number(mins) || 0);
@@ -3470,6 +3471,10 @@ body:not(.dark-mode)[data-theme="orange"] .nav-btn.active {
 
   function getTotalDur(procs) {
     return (procs || []).reduce((acc, p) => acc + (Number(p.duracaoMin) || 0), 0);
+  }
+
+  function getEffectiveTotalDur() {
+    return manualDuration && manualDuration > 0 ? manualDuration : getTotalDur(selectedProcs);
   }
 
   function getConflict(date, startStr, totalMin, ignoreId) {
@@ -3517,13 +3522,13 @@ body:not(.dark-mode)[data-theme="orange"] .nav-btn.active {
   }
 
   function updateSummaryAndState() {
-    const totalMin = getTotalDur(selectedProcs);
+    const totalMin = getEffectiveTotalDur();
     const durInput = document.getElementById("apptDuration");
     const timeVal = document.getElementById("apptTime").value || "09:00";
     const dateVal = document.getElementById("apptDate").value || selectedDate;
     const editId = document.getElementById("editApptId").value || "";
 
-    if (durInput) durInput.value = totalMin || 0;
+    if (durInput && document.activeElement !== durInput) durInput.value = totalMin || 0;
 
     const modal = document.getElementById("bookingModal");
     const btns = modal ? modal.querySelectorAll(".btn-primary, .btn-whats") : [];
@@ -3577,6 +3582,7 @@ body:not(.dark-mode)[data-theme="orange"] .nav-btn.active {
       chip.textContent = (isChecked ? "✓ " : "") + `${srv.name} (${srv.duration}m)`;
 
       chip.onclick = () => {
+        manualDuration = null;
         if (isChecked) {
           selectedProcs = selectedProcs.filter(p => !((p.id && p.id === srv.id) || p.nome === srv.name));
         } else {
@@ -3594,6 +3600,7 @@ body:not(.dark-mode)[data-theme="orange"] .nav-btn.active {
   window.openBookingModal = function(prefillTime = "09:00") {
     origOpen(prefillTime);
     const first = state.services[0];
+    manualDuration = null;
     selectedProcs = first ? [{ id: first.id || "", nome: first.name, duracaoMin: Number(first.duration) || 60 }] : [];
     renderMultiChips();
     updateSummaryAndState();
@@ -3605,9 +3612,19 @@ body:not(.dark-mode)[data-theme="orange"] .nav-btn.active {
     origEdit(id);
     if (!appt) return;
     selectedProcs = normalizeApptProcs(appt);
+    manualDuration = Number(appt.duration) && Number(appt.duration) !== getTotalDur(selectedProcs) ? Number(appt.duration) : null;
     renderMultiChips();
     updateSummaryAndState();
   };
+
+  const durInputEl = document.getElementById("apptDuration");
+  if (durInputEl) {
+    durInputEl.addEventListener("input", () => {
+      const v = Number(durInputEl.value);
+      manualDuration = v > 0 ? v : null;
+      updateSummaryAndState();
+    });
+  }
 
   ["apptDate", "apptTime"].forEach(id => {
     const el = document.getElementById(id);
@@ -3632,7 +3649,7 @@ body:not(.dark-mode)[data-theme="orange"] .nav-btn.active {
       return;
     }
 
-    const duracaoTotalMin = getTotalDur(selectedProcs);
+    const duracaoTotalMin = getEffectiveTotalDur();
     const conflict = getConflict(date, time, duracaoTotalMin, id);
     if (conflict) {
       const cEnd = minsToTime(timeToMins(conflict.time) + (Number(conflict.duration) || 60));
@@ -3645,6 +3662,11 @@ body:not(.dark-mode)[data-theme="orange"] .nav-btn.active {
       nome: p.nome,
       duracaoMin: Number(p.duracaoMin) || 60
     }));
+    if (manualDuration && procedimentosCopy.length > 0) {
+      const diff = duracaoTotalMin - getTotalDur(procedimentosCopy);
+      const last = procedimentosCopy[procedimentosCopy.length - 1];
+      last.duracaoMin = Math.max(1, last.duracaoMin + diff);
+    }
     const serviceLabel = procedimentosCopy.map(p => p.nome).join(" + ");
     const fimStr = minsToTime(timeToMins(time) + duracaoTotalMin);
 
