@@ -3400,10 +3400,13 @@ body:not(.dark-mode)[data-theme="orange"] .nav-btn.active {
         if (data.version && compareVersions(CURRENT_VERSION, data.version) > 0) {
           right.style.color = "#2ECC71";
           right.textContent = "Atualizar para " + remoteVer + " >";
-          const downloadUrl = data.apkUrl || APK_RELEASE_URL;
-          if (downloadUrl) {
-            window.open(downloadUrl, "_blank");
-            return;
+          const isNativeApp = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+          if (isNativeApp) {
+            const downloadUrl = data.apkUrl || APK_RELEASE_URL;
+            if (downloadUrl) {
+              window.open(downloadUrl, "_blank");
+              return;
+            }
           }
           if ("serviceWorker" in navigator) {
             const regs = await navigator.serviceWorker.getRegistrations();
@@ -3411,6 +3414,10 @@ body:not(.dark-mode)[data-theme="orange"] .nav-btn.active {
               await r.update();
               if (r.waiting) r.waiting.postMessage({ type: "SKIP_WAITING" });
             }
+          }
+          if ("caches" in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
           }
           const u = new URL(window.location.href);
           u.searchParams.set("v", Date.now());
